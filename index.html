@@ -16,11 +16,8 @@
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header">
       <div class="site-header-top">
-        <h1>Lectures that Link</h1>
+        <h1><a class="site-home" href="index.html" aria-current="page">Lectures that Link</a></h1>
       </div>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="index.html" aria-current="page">Explore</a>
-      </nav>
     </header>
     <main id="main-content" tabindex="-1">
       <div id="analysis-views" class="analysis-views" role="group" aria-label="Analysis views" hidden>
@@ -30,6 +27,7 @@
         <button type="button" data-analysis-target="series" aria-pressed="false">Series</button>
         <button type="button" data-analysis-target="people" aria-pressed="false">People</button>
         <button type="button" data-analysis-target="affiliations" aria-pressed="false">Affiliations</button>
+        <button type="button" data-analysis-target="disciplines" aria-pressed="false">Disciplines</button>
         <button type="button" data-analysis-target="geography" aria-pressed="false">Geography</button>
         <button type="button" data-analysis-target="topics" aria-pressed="false">Topics</button>
       </div>
@@ -407,12 +405,20 @@
           <option value="all">All lecture series</option>
         </select>
         <p id="institution-total" role="status">Lecture records: –</p>
+        <div class="geography-grid">
         <div id="institution-visualization" class="affiliation-chart" hidden>
           <p class="chart-scale">Share of all lecture records in the selected scope · scale: 0–100%</p>
           <div class="share-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
           <p class="analysis-note">Select an underlined category to explore its lecture records.</p>
           <ul id="institution-chart" class="share-bars" aria-label="Institution types: lecture records and shares"></ul>
           <p id="institution-chart-message" class="analysis-note" role="status"></p>
+        </div>
+        <div id="institution-composition" class="analysis-card" hidden>
+          <h3>Composition of institution type assignments</h3>
+          <p class="analysis-note">Share of all recorded institution type category assignments in this selection. A lecture may contribute to several categories; the denominator is the sum of category counts, not the number of lectures.</p>
+          <svg id="institution-donut" class="assignment-donut" viewBox="0 0 280 230" role="img" aria-labelledby="institution-donut-title institution-donut-desc"></svg>
+          <ul id="institution-donut-legend" class="donut-legend" aria-label="Category assignments"></ul>
+        </div>
         </div>
         <details class="chart-data" open>
           <summary>Data table</summary>
@@ -426,6 +432,11 @@
                 <th scope="col">Share</th>
               </tr></thead>
               <tbody id="institution-type-table"></tbody>
+            </table>
+            <table>
+              <caption>Composition of institution type category assignments</caption>
+              <thead><tr><th scope="col">Category</th><th scope="col">Assignments</th><th scope="col">Share of assignments</th></tr></thead>
+              <tbody id="institution-composition-table"></tbody>
             </table>
           </div>
         </details>
@@ -442,7 +453,7 @@
           <p class="analysis-note">These counts refer to lecture records. Unresolved local IDs indicate referential inconsistencies; multiple institution types are valid and do not indicate errors. Counts may overlap.</p>
         </details>
       </section>
-      <section data-analysis-view="affiliations" aria-labelledby="discipline-heading">
+      <section data-analysis-view="disciplines" aria-labelledby="discipline-heading">
         <h2 id="discipline-heading">Disciplinary distribution</h2>
         <label for="discipline-series">Lecture series</label>
         <select id="discipline-series" disabled>
@@ -450,11 +461,22 @@
         </select>
         <p id="discipline-total" role="status">Lecture records: –</p>
         <div id="discipline-visualization" class="affiliation-chart" hidden>
+          <div class="topic-view-control" role="group" aria-label="Discipline display">
+            <button type="button" id="discipline-view-bubbles" aria-pressed="true">Bubbles</button>
+            <button type="button" id="discipline-view-bars" aria-pressed="false">Bars</button>
+          </div>
+          <div id="discipline-bubble-panel">
+            <p class="analysis-note">Circle area is proportional to the number of lecture records with each manually annotated discipline. Select a bubble to explore its records.</p>
+            <div class="bubble-scroll" role="region" aria-label="Discipline bubbles; scroll horizontally if needed" tabindex="0"><svg id="discipline-bubbles" viewBox="0 0 560 390" role="group" aria-label="Most frequent manually annotated disciplines"></svg></div>
+            <p id="discipline-bubble-summary" class="analysis-note" role="status"></p>
+          </div>
+          <div id="discipline-bar-panel" hidden>
           <p class="chart-scale">Share of all lecture records in the selected scope · scale: 0–100%</p>
           <div class="share-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
           <p class="analysis-note">Select an underlined category to explore its lecture records.</p>
           <ul id="discipline-chart" class="share-bars" aria-label="Top 10 recorded disciplines: lecture records and shares"></ul>
           <p id="discipline-chart-message" class="analysis-note" role="status"></p>
+          </div>
         </div>
         <details class="chart-data" open>
           <summary>Data table</summary>
@@ -506,13 +528,13 @@
           <p class="analysis-note">Select an underlined category to explore its lecture records.</p>
           <p id="geography-chart-message" class="analysis-note" role="status"></p>
         </div>
-        <div id="geography-coverage" class="analysis-card" hidden>
-          <h3>Coverage of geographical connections</h3>
-          <p class="analysis-note">Lecture records with at least one known connection versus records without a known connection.</p>
-          <svg id="geo-donut" viewBox="0 0 280 230" role="img" aria-labelledby="geo-donut-title geo-donut-desc"></svg>
-          <ul id="geo-donut-legend" class="donut-legend"></ul>
-          <p class="analysis-note">The two groups are mutually exclusive. Individual connection types shown separately may overlap.</p>
-        </div></div>
+        <div id="geography-composition" class="analysis-card" hidden>
+          <h3>Composition of geographical connections</h3>
+          <p class="analysis-note">Share of all recorded geographical connection category assignments in this selection. A lecture may contribute to several categories; the denominator is the sum of category counts, not the number of lectures.</p>
+          <svg id="geography-donut" class="assignment-donut" viewBox="0 0 280 230" role="img" aria-labelledby="geography-donut-title geography-donut-desc"></svg>
+          <ul id="geography-donut-legend" class="donut-legend" aria-label="Category assignments"></ul>
+        </div>
+        </div>
         <details class="chart-data" open>
           <summary>Data table</summary>
           <div class="table-container" role="region" aria-labelledby="geography-heading" tabindex="0">
@@ -526,9 +548,9 @@
               <tbody id="geography-table"></tbody>
             </table>
             <table>
-              <caption>Coverage of geographical connections (mutually exclusive)</caption>
-              <thead><tr><th scope="col">Coverage</th><th scope="col">Lecture records</th><th scope="col">Share</th></tr></thead>
-              <tbody id="geo-coverage-table"></tbody>
+              <caption>Composition of geographical connection category assignments</caption>
+              <thead><tr><th scope="col">Category</th><th scope="col">Assignments</th><th scope="col">Share of assignments</th></tr></thead>
+              <tbody id="geography-composition-table"></tbody>
             </table>
           </div>
         </details>
@@ -640,13 +662,13 @@
       <a href="https://github.com/erre1998/lectures-that-link-web">lectures-that-link-web</a>
     </p>
     <p class="footer-legal">Data: <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Software: <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/erre1998/lectures-that-link-web#citation">How to cite</a></p>
+    <nav class="footer-nav" aria-label="Project information"><a href="team.html">Project Team</a><a href="publications.html">Publications</a><a href="privacy.html">Privacy Policy</a></nav>
     <p id="site-update" class="footer-update">Last website update: unavailable</p>
   </div>
   <div class="footer-secondary">
-    <nav class="footer-nav" aria-label="Project information"><a href="team.html">Project Team</a><a href="publications.html">Publications</a><a href="privacy.html">Privacy Policy</a></nav>
     <div class="footer-institutions" role="group" aria-label="Institutional affiliations">
-        <a href="https://www.uni-rostock.de/en/" class="header-university"><img src="assets/imgs/university-of-rostock.svg" alt="University of Rostock" width="2048" height="420"></a>
         <a href="https://www.germanistik.uni-rostock.de/en/forschung/digital-humanities/rosdh/" class="header-rosdh"><img src="assets/imgs/rosdh.svg" alt="RosDH – Rostock Working Group Digital Humanities" width="866" height="287"></a>
+        <a href="https://www.uni-rostock.de/en/" class="header-university"><img src="assets/imgs/university-of-rostock.svg" alt="University of Rostock" width="2048" height="420"></a>
       </div>
   </div>
 </div>

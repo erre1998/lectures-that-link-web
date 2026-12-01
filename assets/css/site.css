@@ -1,9 +1,5 @@
 /* Shared navigation and project information. */
 .site-title { font-size: 2rem; font-weight: 700; line-height: 1.3; margin: 0; }
-.site-nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: .75rem; }
-.site-nav a { text-decoration: none; padding: .2rem 0; }
-.site-nav a:hover, .site-nav a[aria-current="page"] { text-decoration: underline; }
-.site-nav a[aria-current="page"] { font-weight: 650; text-underline-offset: .25em; }
 .information-page { max-width: 850px; min-height: 45vh; }
 .information-page h1 { margin: .65rem 0 1rem; }
 .project-people, .bibliography { padding-left: 1.25rem; }
@@ -135,16 +131,14 @@ main > section[data-analysis-view="formats"] select { width: 100%; }
 .affiliation-chart p:empty { display: none; }
 main > section[data-analysis-view="affiliations"] { min-width: 0; }
 main > section[data-analysis-view="affiliations"] select { max-width: 100%; font: inherit; padding: .5rem; border: 1px solid var(--muted); background: var(--background); color: var(--text); border-radius: 4px; }
-@media (min-width: 900px) {
-    main:has(> #analysis-views:not([hidden])):has(> section[data-analysis-view="affiliations"]:not([hidden])) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; align-items: start; }
-    main:has(> #analysis-views:not([hidden])):has(> section[data-analysis-view="affiliations"]:not([hidden])) > :not(section) { grid-column: 1 / -1; }
-}
+
 @media (forced-colors: active) {
     .share-track { border-color: CanvasText; }
     .share-bar { background: Highlight; forced-color-adjust: none; }
 }
 
 /* Geography and topics: reuse the accessible share chart encoding. */
+main > section[data-analysis-view="disciplines"] select,
 main > section[data-analysis-view="geography"] select,
 main > section[data-analysis-view="topics"] select {
     max-width: 100%; font: inherit; padding: .5rem;
@@ -243,8 +237,6 @@ body { padding-block: 1.25rem; }
 .header-institutions img { display: block; height: auto; max-width: 100%; }
 .header-university img { width: 312px; }
 .header-rosdh img { width: 170px; }
-.site-nav { margin-top: .7rem; }
-.site-nav a { display: inline-flex; align-items: center; min-height: 44px; }
 #dataset-version { margin: .15rem 0 0; }
 .skip-link { position: absolute; inset-inline-start: 1rem; top: .5rem; z-index: 10; padding: .65rem 1rem; background: var(--background); border: 2px solid var(--accent); }
 .skip-link:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; padding: 0; border: 0; }
@@ -315,8 +307,6 @@ label:has(> #discipline-show-zero) {
 
 /* Shared visual refinement: local resources, no new dependencies. */
 .site-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.3rem 1.5rem; border-bottom:2px solid var(--accent); }
-.site-header .site-nav { margin:0; }
-.site-nav a { font-weight:650; }
 .analysis-views { gap:.45rem; margin:.2rem 0 1rem; }
 .analysis-views button { border-radius:6px; }
 .analysis-views button[data-analysis-target="lectures"]:not([aria-pressed="true"]) { background:var(--secondary-surface); border-color:var(--secondary); color:var(--secondary); font-weight:650; }
@@ -329,22 +319,18 @@ label:has(> #discipline-show-zero) {
 @media (min-width:900px) { .series-grid,.geography-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .chart-data summary, .methodology summary { min-height:44px; cursor:pointer; padding:.5rem 0; font-weight:600; color:var(--accent); }
 .methodology { border-top:1px solid var(--border); margin-top:1rem; }
-.footer-content { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:1.5rem; align-items:start; }
+.footer-content { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.85fr); gap:1.5rem; align-items:center; }
 .footer-version { font-weight:650; color:var(--text); }
-.footer-nav { display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; margin-bottom:1rem; }
+.footer-nav { display:flex; flex-wrap:wrap; gap:.2rem 1rem; margin:.2rem 0; }
 .footer-nav a { min-height:24px; display:inline-flex; align-items:center; }
-.footer-institutions { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; }
-.footer-institutions .header-university img { width:220px; max-width:100%; max-height:none; height:auto; }
-.footer-institutions .header-rosdh img { width:125px; max-width:100%; max-height:none; height:auto; }
+.footer-institutions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.1fr); align-items:center; justify-items:end; gap:1rem; }
+.footer-institutions .header-university img { width:340px; max-width:100%; max-height:none; height:auto; }
+.footer-institutions .header-rosdh img { width:160px; max-width:100%; max-height:none; height:auto; }
 .information-page section { border-top:1px solid var(--border); margin-top:1.5rem; }
 .information-page .project-people { line-height:1.7; }
 .information-page h2 { color:var(--secondary); }
-@media(max-width:700px) { .footer-content { grid-template-columns:minmax(0,1fr); } .footer-institutions .header-university img { width:190px; } .footer-institutions .header-rosdh img { width:110px; } }
-#geography-chart .share-bar[data-connection="local"] { background:var(--chart-green); }
-#geography-chart .share-bar[data-connection="national"] { background:var(--chart-blue); }
-#geography-chart .share-bar[data-connection="European"] { background:var(--chart-purple); }
-#geography-chart .share-bar[data-connection="other continents"] { background:var(--chart-ochre); }
-#geo-donut { display:block; width:min(100%,290px); height:auto; margin:0 auto; }
+@media(max-width:760px) { .footer-content { grid-template-columns:minmax(0,1fr); } .footer-institutions { justify-items:start; max-width:520px; } }
+.assignment-donut { display:block; width:min(100%,290px); height:auto; margin:0 auto; }
 .donut-known { stroke:var(--chart-green); }
 .donut-unknown { stroke:var(--chart-neutral); }
 .donut-empty { stroke:var(--border); }
@@ -359,13 +345,27 @@ label:has(> #discipline-show-zero) {
 .topic-view-control button { font:inherit; min-height:44px; padding:.4rem .8rem; color:var(--accent); background:var(--background); border:1px solid var(--muted); border-radius:5px; cursor:pointer; }
 .topic-view-control button[aria-pressed="true"] { background:var(--accent); color:var(--background); text-decoration:underline; }
 .bubble-scroll { max-width:100%; overflow-x:auto; }
-#topic-bubbles { width:100%; min-width:360px; height:auto; display:block; }
+#topic-bubbles, #discipline-bubbles { width:100%; min-width:360px; height:auto; display:block; }
 .topic-bubble { cursor:pointer; }
-.topic-bubble circle { fill:var(--chart-blue); stroke:var(--background); stroke-width:1; }
+.topic-bubble circle { fill:var(--category-color,var(--chart-blue)); stroke:var(--background); stroke-width:1; }
 .topic-bubble:focus-visible { outline:none; }
 .topic-bubble:hover circle,.topic-bubble:focus-visible circle { stroke:var(--text); stroke-width:2.5; }
 .bubble-label,.bubble-value { fill:var(--background); pointer-events:none; font-weight:600; }
-#topic-bubble-summary { min-height:3em; overflow-wrap:anywhere; }
+#topic-bubble-summary, #discipline-bubble-summary { min-height:3em; overflow-wrap:anywhere; }
 @media(forced-colors:active) { .topic-bubble circle { fill:Canvas; stroke:CanvasText; } .bubble-label,.bubble-value { fill:CanvasText; } .topic-bubble:focus-visible circle { stroke:Highlight; stroke-width:4; } .donut-known { stroke:Highlight; } .donut-unknown { stroke:GrayText; } }
 
 @media (min-width:900px) { .topic-chart-layout:has(#topic-top-visualization:not([hidden])) { grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr); } }
+
+/* Shared presentation for the second refinement. */
+.site-home { color:inherit; text-decoration:none; }
+.site-home:hover { color:var(--accent); text-decoration:underline; text-underline-offset:.18em; }
+.publications-page h1,.publications-page h2 { color:var(--text); border:0; }
+.publications-page section { border:0; padding:0; margin-top:1.7rem; }
+.publications-page .bibliography { list-style:none; padding:0; }
+.publications-page .bibliography li { padding-left:1.3rem; text-indent:-1.3rem; margin-block:1rem; }
+.category-bar { background:var(--category-color,var(--chart-blue)); }
+.donut-legend li { display:grid; grid-template-columns:13px minmax(0,1fr) auto; align-items:baseline; gap:.5rem; }
+.donut-legend li:last-child:not(:has(.donut-swatch)) { display:block; }
+.donut-legend .analysis-explore { text-align:left; }
+#discipline-visualization { max-width:800px; }
+@media (forced-colors:active) { .category-bar { background:Highlight; } .assignment-donut circle { stroke:CanvasText; } }

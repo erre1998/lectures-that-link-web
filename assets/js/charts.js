@@ -210,6 +210,21 @@
         linkRows();
     }
 
+    const categoryPalette = ["blue", "green", "purple", "ochre", "neutral", "steel"];
+    function categoryColor(prefix, analysis, field, entry) {
+        if (prefix === "geography") return `var(--chart-${({local:"green",national:"blue",European:"purple","other continents":"ochre"})[entry.type]})`;
+        const key = prefix === "discipline" ? "id" : "type";
+        const keys = analysis.overall[field].map(e => e[key]);
+        const index = keys.indexOf(entry[key]);
+        return `var(--chart-${categoryPalette[Math.max(0,index) % categoryPalette.length]})`;
+    }
+
+    function rankedEntries(summary, field, label, limit, rank = true) {
+        const entries = summary[field].filter(e => limit === Infinity || e.lectures > 0);
+        if (rank) entries.sort((a,b) => b.lectures - a.lectures || label(a).localeCompare(label(b), "en"));
+        return { available: entries, displayed: entries.slice(0,limit) };
+    }
+
     function shareChart(prefix, analysis, field, label, {
         limit = Infinity, selector = prefix, tableId = null,
         noun = "categories", rank = true, drilldown = null
@@ -234,11 +249,7 @@
             const summary = summaries.get(select.value);
             if (!summary) return;
             // Sorting and limiting are display operations only. Keep all data in the table.
-            const available = summary[field].filter(e => limit === Infinity || e.lectures > 0);
-            const entries = [...available];
-            if (rank) entries.sort((a, b) =>
-                b.lectures - a.lectures || label(a).localeCompare(label(b), "en"));
-            const displayed = entries.slice(0, limit);
+            const {available, displayed} = rankedEntries(summary, field, label, limit, rank);
             const rows = document.createDocumentFragment();
             for (const entry of summary.total ? displayed : []) {
                 const row = document.createElement("li");
@@ -253,7 +264,10 @@
                 track.setAttribute("aria-hidden", "true");
                 const bar = document.createElement("span");
                 bar.className = "share-bar";
-                if (prefix === "geography") bar.dataset.connection = entry.type;
+                if (["geography", "institution", "discipline"].includes(prefix)) {
+                    bar.style.setProperty("--category-color", categoryColor(prefix, analysis, field, entry));
+                    bar.classList.add("category-bar");
+                }
                 bar.style.width = `${entry.share * 100}%`;
                 track.append(bar);
                 if (drilldown && entry.lectures > 0) {
@@ -309,52 +323,52 @@
         render();
     }
 
-    // Coverage uses a genuine partition of the corpus, not the overlapping connection shares.
-    function geographyCoverage(analysis) {
-        const select = byId("geography-series");
-        const chart = byId("geo-donut");
-        const legend = byId("geo-donut-legend");
+    // The donut partitions category assignments, NOT distinct lectures: a lecture can contribute to multiple categories.
+    function assignmentDonut(prefix, analysis, field, label, filterKey) {
+        const select = byId(`${prefix}-series`), chart = byId(`${prefix}-donut`);
+        const legend = byId(`${prefix}-donut-legend`), table = byId(`${prefix}-composition-table`);
         const summaries = new Map([["all", analysis.overall], ...analysis.perSeries.map(e => [`series:${e.seriesId}`, e])]);
         function render() {
             const summary = summaries.get(select.value);
-            if (!summary || !count(summary.total) || !count(summary.withoutKnownConnection) || summary.withoutKnownConnection > summary.total) return;
-            const total = summary.total;
-            const unknown = summary.withoutKnownConnection;
-            const known = total - unknown;
-            const title = svg("title", { id: "geo-donut-title" }, "Coverage of geographical connections");
-            const desc = svg("desc", { id: "geo-donut-desc" }, total ? `${known} of ${total} lecture records with at least one known connection; ${unknown} without a known connection.` : "No lecture records in this selection; shares undefined.");
-            chart.replaceChildren(title, desc);
-            legend.replaceChildren();
-            byId("geo-coverage-table").replaceChildren();
-            const radius = 75, circumference = 2 * Math.PI * radius;
-            if (total) {
-                chart.append(svg("circle", { cx: 140, cy: 110, r: radius, class: "donut-unknown", fill: "none", "stroke-width": 34 }));
-                if (known) chart.append(svg("circle", { cx: 140, cy: 110, r: radius, class: "donut-known", fill: "none", "stroke-width": 34,
-                    "stroke-dasharray": `${circumference * known / total} ${circumference}`, transform: "rotate(-90 140 110)" }));
-            } else chart.append(svg("circle", { cx: 140, cy: 110, r: radius, class: "donut-empty", fill: "none", "stroke-width": 34 }));
-            for (const [selector,label,value] of [[".donut-known","At least one known connection",known],[".donut-unknown","No known connection",unknown]]) {
-                chart.querySelector(selector)?.append(svg("title", {}, `${label}: ${number.format(value)} (${total ? percentage.format(value/total) : "–"})`));
-            }
-            chart.append(svg("text", { x: 140, y: 108, "text-anchor": "middle", class: "donut-total" }, number.format(total)),
-                svg("text", { x: 140, y: 130, "text-anchor": "middle", class: "donut-caption" }, "lecture records"));
-            for (const [key, label, value] of [["known", "At least one known connection", known], ["unknown", "No known connection", unknown]]) {
+            if (!summary) return;
+            const entries = summary[field];
+            if (!Array.isArray(entries) || !entries.every(e => count(e.lectures) && e.lectures <= summary.total)) throw new Error(`Invalid ${prefix} assignments`);
+            const total = entries.reduce((sum,e) => sum + e.lectures, 0);
+            const description = e => `${label(e)}: ${number.format(e.lectures)} assignments · ${total ? percentage.format(e.lectures/total) : "–"} of assignments`;
+            chart.replaceChildren(svg("title", {id:`${prefix}-donut-title`}, "Composition of category assignments"),
+                svg("desc", {id:`${prefix}-donut-desc`}, total ? entries.map(description).join("; ") : "No classified assignments in this selection."));
+            legend.replaceChildren(); table.replaceChildren();
+            let offset = 0;
+            // SVG pathLength normalizes the circumference. Each dash uses its own offset, with no overlapping full base segment.
+            if (!total) chart.append(svg("circle", {cx:140,cy:110,r:75,class:"donut-empty",fill:"none","stroke-width":34}));
+            for (const entry of entries) {
+                const color = categoryColor(prefix, analysis, field, entry);
+                if (entry.lectures > 0) {
+                    const length = entry.lectures / total * 100;
+                    const arc = svg("circle", {cx:140,cy:110,r:75,pathLength:100,fill:"none",stroke:color,"stroke-width":34,
+                        "stroke-dasharray":`${length} ${100-length}`, "stroke-dashoffset":-offset,transform:"rotate(-90 140 110)","data-category":entry.type});
+                    arc.append(svg("title",{},description(entry)));chart.append(arc);offset += length;
+                }
                 const row = document.createElement("li");
-                const swatch = document.createElement("span"); swatch.className = `donut-swatch ${key}`; swatch.setAttribute("aria-hidden", "true");
-                const text = document.createElement("span"); text.textContent = `${label}: ${number.format(value)} · ${total ? percentage.format(value / total) : "–"}`;
-                row.append(swatch, text); legend.append(row);
-                const tableRow = document.createElement("tr");
-                const heading = document.createElement("th"); heading.scope = "row"; heading.textContent = label;
-                const absolute = document.createElement("td"); absolute.textContent = number.format(value);
-                const relative = document.createElement("td"); relative.textContent = total ? percentage.format(value / total) : "–";
-                tableRow.append(heading, absolute, relative); byId("geo-coverage-table").append(tableRow);
-
+                const swatch = document.createElement("span");swatch.className="donut-swatch";swatch.style.backgroundColor=color;swatch.setAttribute("aria-hidden","true");
+                const filters = {[filterKey]:entry.type};if(select.value !== "all") filters.series=summary.seriesId;
+                const title = document.createElement("span");title.textContent = label(entry);
+                const value = document.createElement("span");value.textContent=`${number.format(entry.lectures)} · ${total ? percentage.format(entry.lectures/total) : "–"}`;
+                row.append(swatch,entry.lectures ? exploreButton(label(entry),`${label(entry)} · ${select.selectedOptions[0].textContent}`,filters,entry.lectures,"",entry.lectureIds) : title,value);
+                legend.append(row);
+                const tr=document.createElement("tr");const th=document.createElement("th");th.scope="row";th.textContent=label(entry);
+                const n=document.createElement("td");n.textContent=number.format(entry.lectures);const pct=document.createElement("td");pct.textContent=total?percentage.format(entry.lectures/total):"–";
+                tr.append(th,n,pct);table.append(tr);
             }
+            chart.append(svg("text",{x:140,y:108,"text-anchor":"middle",class:"donut-total"},number.format(total)),
+                svg("text",{x:140,y:130,"text-anchor":"middle",class:"donut-caption"},"assignments"));
+            if (!total) {const li=document.createElement("li");li.textContent="No classified assignments; shares are undefined.";legend.append(li);}
         }
-        select.addEventListener("change", render); render(); byId("geography-coverage").hidden = false;
+        select.addEventListener("change",render);render();byId(`${prefix}-composition`).hidden=false;
     }
 
     // Deterministic collision-free circle packing; a common scale preserves area ratios.
-    function packTopics(entries) {
+    function packBubbles(entries) {
         const circles = [];
         for (const entry of entries) {
             const r = Math.sqrt(entry.lectures);
@@ -383,29 +397,30 @@
         return circles.map(c => ({ ...c, x: 280 + (c.x-(left+right)/2)*scale, y: 195 + (c.y-(top+bottom)/2)*scale, r: c.r*scale }));
     }
 
-    function topicBubbles(analysis) {
-        const select = byId("topic-series"), chart = byId("topic-bubbles");
-        const summaryNode = byId("topic-bubble-summary");
+    function distributionBubbles(prefix, analysis, field, label, filterKey, keyOf, noun) {
+        const select = byId(`${prefix}-series`), chart = byId(`${prefix}-bubbles`);
+        const summaryNode = byId(`${prefix}-bubble-summary`);
         const summaries = new Map([["all", analysis.overall], ...analysis.perSeries.map(e => [`series:${e.seriesId}`, e])]);
-        const bubbleButton = byId("topic-view-bubbles"), barButton = byId("topic-view-bars");
+        const bubbleButton = byId(`${prefix}-view-bubbles`), barButton = byId(`${prefix}-view-bars`);
         function mode(bubbles) {
             bubbleButton.setAttribute("aria-pressed", String(bubbles)); barButton.setAttribute("aria-pressed", String(!bubbles));
-            byId("topic-bubble-panel").hidden = !bubbles; byId("topic-bar-panel").hidden = bubbles;
+            byId(`${prefix}-bubble-panel`).hidden = !bubbles; byId(`${prefix}-bar-panel`).hidden = bubbles;
         }
         bubbleButton.addEventListener("click", () => mode(true)); barButton.addEventListener("click", () => mode(false));
         function render() {
             const summary = summaries.get(select.value);
             if (!summary) return;
-            const entries = [...summary.topics].filter(e => count(e.lectures) && e.lectures > 0)
-                .sort((a,b) => b.lectures-a.lectures || a.topic.localeCompare(b.topic,"en")).slice(0,10);
+            const {available, displayed: entries} = rankedEntries(summary, field, label, 10);
             chart.replaceChildren();
-            const defaultText = entries.length ? `Showing ${entries.length} of ${number.format(summary.topics.length)} topics. Sizes are relative within this selection; the table gives exact values.` : "No recorded topics in this selection.";
+            const defaultText = entries.length ? `Showing ${entries.length} of ${number.format(available.length)} ${noun}. Sizes are relative within this selection; the table gives exact values.` : `No recorded ${noun} in this selection.`;
             summaryNode.textContent = defaultText;
             const context = document.createElement("canvas").getContext("2d");
-            for (const c of packTopics(entries)) {
-                const description = `${c.topic}: ${number.format(c.lectures)} lecture records (${percentage.format(c.share)} of ${number.format(summary.total)})`;
+            for (const c of packBubbles(entries)) {
+                const description = `${label(c)}: ${number.format(c.lectures)} lecture records (${percentage.format(c.share)} of ${number.format(summary.total)})`;
                 const group = svg("g", { class: "topic-bubble", role: "button", tabindex: 0, "aria-label": `Explore ${description}` });
-                group.append(svg("title", {}, description), svg("circle", { cx: c.x, cy: c.y, r: c.r }));
+                const circle = svg("circle", {cx:c.x,cy:c.y,r:c.r});
+                if (prefix === "discipline") circle.style.setProperty("--category-color", categoryColor(prefix,analysis,field,c));
+                group.append(svg("title", {}, description),circle);
                 // Keep labels within the circle; full labels remain available by focus, tooltip and table.
                 // Measure labels in the browser, preserving word boundaries wherever possible.
                 let layout = null;
@@ -416,7 +431,7 @@
                         const width = c.r * 1.64;
                         const lines = [];
                         let line = "", valid = true;
-                        for (const word of c.topic.split(/\s+/)) {
+                        for (const word of label(c).split(/\s+/)) {
                             if (context.measureText(word).width > width) { valid = false; break; }
                             const joined = line ? `${line} ${word}` : word;
                             if (context.measureText(joined).width > width) { lines.push(line); line = word; }
@@ -431,7 +446,7 @@
                     if (!layout && c.r >= 24) {
                         const fontSize = 10;
                         context.font = `600 ${fontSize}px system-ui, sans-serif`;
-                        let shortened = c.topic;
+                        let shortened = label(c);
                         while (shortened && context.measureText(shortened + "…").width > c.r * 1.55) shortened = shortened.slice(0,-1);
                         layout = { fontSize, lines: [shortened + "…"], lineHeight: 12, showCount: c.r >= 32 };
                     }
@@ -445,9 +460,9 @@
                     if (showCount) group.append(svg("text", { x:c.x, y:y+lines.length*lineHeight, "font-size":Math.max(9,fontSize-2), "text-anchor":"middle", class:"bubble-value" }, number.format(c.lectures)));
                 }
                 const open = () => {
-                    const filters = { topic: c.topic };
+                    const filters = { [filterKey]: keyOf(c) };
                     if (select.value !== "all") filters.series = summary.seriesId;
-                    document.dispatchEvent(new CustomEvent("lecture:explore", { detail: { label: `${c.topic} · ${select.selectedOptions[0].textContent}`, filters, expected: c.lectures, lectureIds: c.lectureIds } }));
+                    document.dispatchEvent(new CustomEvent("lecture:explore", { detail: { label: `${label(c)} · ${select.selectedOptions[0].textContent}`, filters, expected: c.lectures, lectureIds: c.lectureIds } }));
                 };
                 group.addEventListener("click", open);
                 group.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
@@ -458,19 +473,19 @@
         }
         select.addEventListener("change", render); render(); mode(true);
         // Every topic remains accessible in the paginated, searchable data table.
-        const table = byId("topic-table");
+        const table = byId(`${prefix}-table`);
         function linkRows() {
             const summary = summaries.get(select.value);
             if (!summary) return;
-            const topics = new Map(summary.topics.map(e => [e.topic,e]));
+            const entriesByLabel = new Map(summary[field].map(e => [label(e),e]));
             for (const row of table.rows) {
                 const cell = row.querySelector("th");
                 if (!cell || cell.querySelector("button")) continue;
-                const entry = topics.get(cell.textContent);
+                const entry = entriesByLabel.get(cell.textContent);
                 if (!entry || !entry.lectures) continue;
-                const filters = { topic: entry.topic };
+                const filters = { [filterKey]: keyOf(entry) };
                 if (select.value !== "all") filters.series = summary.seriesId;
-                cell.replaceChildren(exploreButton(entry.topic, `${entry.topic} · ${select.selectedOptions[0].textContent}`, filters, entry.lectures, "", entry.lectureIds));
+                cell.replaceChildren(exploreButton(label(entry), `${label(entry)} · ${select.selectedOptions[0].textContent}`, filters, entry.lectures, "", entry.lectureIds));
             }
         }
         new MutationObserver(linkRows).observe(table,{childList:true}); linkRows();
@@ -490,8 +505,10 @@
                 () => shareChart("discipline", data.disciplineAnalysis, "disciplines", e => e.label || e.id, { limit: 10, tableId: "discipline-table", noun: "disciplines", drilldown: ["discipline", e => e.id] }),
                 () => shareChart("geography", data.geographicalAnalysis, "connections", e => geographyLabels.get(e.type), { tableId: "geography-table", rank: false, drilldown: ["geo-connection", e => e.type] }),
                 () => shareChart("topic-area", data.topicAnalysis, "topicAreas", e => e.label, { selector: "topic", tableId: "topic-area-table", rank: false, drilldown: ["topic-area", e => e.id] }),
-                () => geographyCoverage(data.geographicalAnalysis),
-                () => topicBubbles(data.topicAnalysis),
+                () => assignmentDonut("geography", data.geographicalAnalysis, "connections", e => geographyLabels.get(e.type), "geo-connection"),
+                () => assignmentDonut("institution", data.institutionTypeAnalysis, "types", e => institutionLabels.get(e.type), "institution-type"),
+                () => distributionBubbles("topic", data.topicAnalysis, "topics", e => e.topic, "topic", e => e.topic, "topics"),
+                () => distributionBubbles("discipline", data.disciplineAnalysis, "disciplines", e => e.label || e.id, "discipline", e => e.id, "disciplines"),
                 () => linkQualityGroups("geography", data.geographicalAnalysis, "geo-quality", {
                     withoutHostCity: "geography-no-host", withoutAffiliationId: "geography-no-id",
                     unresolvedAffiliation: "geography-unresolved", incompleteAffiliationGeography: "geography-incomplete",
