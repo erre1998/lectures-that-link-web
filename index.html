@@ -16,7 +16,7 @@
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header">
       <div class="site-header-top">
-        <h1><a class="site-home" href="index.html" aria-current="page">Lectures that Link</a></h1>
+        <h1><a class="site-home" href="index.html" aria-current="page"><span class="brand-name">Lectures that Link</span> <span class="brand-web">Web</span></a></h1>
       </div>
     </header>
     <main id="main-content" tabindex="-1">
@@ -62,6 +62,22 @@
         </div>
         <p class="analysis-note">Lecture records include canceled lectures. Speaker counts refer to distinct TEI IDs. Institution and geographical counts refer to resolved register entries; virtual places are excluded from city counts.</p>
         <details class="methodology"><summary>Methodology &amp; data basis</summary><p>All recorded series in dataset v0.8 are included; the original publication-specific selection and temporal restrictions are not applied. Counts describe the recorded corpus, not the whole DH community. Multiple classifications, affiliations and recorded gender categories are valid and may overlap. Unresolved local register references indicate referential inconsistencies; unavailable abstracts or annotations are coverage limitations, not necessarily errors. Canceled records remain part of the corpus.</p><p>Python extracts individual records; XSLT 3.0 calculates the aggregate results. JavaScript presents these exports. <a href="https://github.com/erre1998/lectures-that-link-web/blob/main/scripts/analyze_lecture_series.xsl">Analysis methodology in the source code</a>.</p></details>
+        <article class="lecture-spotlight" aria-labelledby="spotlight-heading">
+          <h3 id="spotlight-heading">Lecture spotlight</h3>
+          <p class="analysis-note">A randomly selected record from the corpus. Titled canceled lectures are included and marked.</p>
+          <div id="spotlight-result" aria-live="polite" aria-atomic="true" aria-busy="true">
+            <p id="spotlight-status">Loading lecture record…</p>
+            <h4 id="spotlight-title" hidden></h4>
+            <p id="spotlight-speakers" class="spotlight-speakers" hidden></p>
+            <p id="spotlight-context" class="spotlight-context" hidden></p>
+            <p id="spotlight-affiliations" class="spotlight-context" hidden></p>
+          </div>
+          <div class="spotlight-actions">
+            <button type="button" id="spotlight-details" disabled>View lecture details</button>
+            <button type="button" id="spotlight-next" disabled>Discover another lecture</button>
+          </div>
+          <noscript><p>JavaScript is required to select a lecture.</p></noscript>
+        </article>
       </section>
       <section data-analysis-view="lectures" aria-labelledby="lectures-heading">
         <h2 id="lectures-heading" tabindex="-1">Corpus Search</h2>
@@ -167,13 +183,6 @@
           <button type="button" id="lecture-next" disabled>Next</button>
         </div>
         <p id="lecture-list-note" class="analysis-note">Canceled records are included and marked. Dates retain their recorded precision. Unresolved speaker IDs are explicitly identified.</p>
-        <dialog id="lecture-detail" class="lecture-detail" aria-labelledby="lecture-detail-heading">
-          <div class="lecture-detail-header">
-            <h2 id="lecture-detail-heading">Lecture details</h2>
-            <form method="dialog"><button type="submit" autofocus>Close</button></form>
-          </div>
-          <div id="lecture-detail-content"></div>
-        </dialog>
         <noscript><p>JavaScript is required to load individual lecture records.</p></noscript>
       </section>
       <section data-analysis-view="formats" aria-labelledby="year-heading">
@@ -649,6 +658,14 @@
         </details>
       </section>
 
+
+      <dialog id="lecture-detail" class="lecture-detail" aria-labelledby="lecture-detail-heading">
+        <div class="lecture-detail-header">
+          <h2 id="lecture-detail-heading">Lecture details</h2>
+          <form method="dialog"><button type="submit" autofocus>Close</button></form>
+        </div>
+        <div id="lecture-detail-content"></div>
+      </dialog>
     </main>
     <footer id="site-footer" class="site-footer">
 <!-- Shared footer; relative URLs resolve against the containing page. -->
@@ -662,14 +679,18 @@
       <a href="https://github.com/erre1998/lectures-that-link-web">lectures-that-link-web</a>
     </p>
     <p class="footer-legal">Data: <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Software: <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/erre1998/lectures-that-link-web#citation">How to cite</a></p>
-    <nav class="footer-nav" aria-label="Project information"><a href="team.html">Project Team</a><a href="publications.html">Publications</a><a href="privacy.html">Privacy Policy</a></nav>
     <p id="site-update" class="footer-update">Last website update: unavailable</p>
   </div>
+  <nav class="footer-nav" aria-label="Project information">
+    <a href="team.html">Project Team</a>
+    <a href="publications.html">Publications</a>
+    <a href="privacy.html">Privacy Policy</a>
+  </nav>
   <div class="footer-secondary">
     <div class="footer-institutions" role="group" aria-label="Institutional affiliations">
-        <a href="https://www.germanistik.uni-rostock.de/en/forschung/digital-humanities/rosdh/" class="header-rosdh"><img src="assets/imgs/rosdh.svg" alt="RosDH – Rostock Working Group Digital Humanities" width="866" height="287"></a>
-        <a href="https://www.uni-rostock.de/en/" class="header-university"><img src="assets/imgs/university-of-rostock.svg" alt="University of Rostock" width="2048" height="420"></a>
-      </div>
+      <a href="https://www.germanistik.uni-rostock.de/en/forschung/digital-humanities/rosdh/" class="header-rosdh"><img src="assets/imgs/rosdh.svg" alt="RosDH – Rostock Working Group Digital Humanities" width="866" height="287"></a>
+      <a href="https://www.uni-rostock.de/en/" class="header-university"><img src="assets/imgs/university-of-rostock.svg" alt="University of Rostock" width="2048" height="420"></a>
+    </div>
   </div>
 </div>
     </footer>

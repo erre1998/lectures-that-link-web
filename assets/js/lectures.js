@@ -1,4 +1,4 @@
-// Individual lecture records, loaded only when the Lectures view is opened.
+// Individual lecture records shared by the Overview spotlight and Corpus Search.
 (() => {
     "use strict";
     const byId = id => document.getElementById(id);
@@ -128,6 +128,27 @@
                     typeof person.label === "string" &&
                     typeof person.resolved === "boolean")) &&
             new Set(items.map(record => record.id)).size === items.length;
+    }
+
+    // One shared request per page, including when Corpus Search is opened while loading.
+    let datasetPromise;
+    function loadLectureDataset() {
+        if (!datasetPromise) {
+            datasetPromise = fetch("./data/lectures.json")
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return response.json();
+                })
+                .then(data => {
+                    if (!validDataset(data)) throw new Error("Invalid lecture data or unsupported schema. Regenerate lectures.json.");
+                    return data;
+                })
+                .catch(error => {
+                    datasetPromise = undefined;
+                    throw error;
+                });
+        }
+        return datasetPromise;
     }
 
     // Normalize Unicode and case, without changing the original display text.
@@ -495,10 +516,7 @@
         section.setAttribute("aria-busy", "true");
         status.textContent = "Loading lecture records…";
         try {
-            const response = await fetch("./data/lectures.json");
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const data = await response.json();
-            if (!validDataset(data)) throw new Error("Invalid lecture data or unsupported schema. Regenerate lectures.json.");
+            const data = await loadLectureDataset();
             // Keep the deterministic order supplied by build.py (date, then ID).
             records = data.lectures;
             try {
@@ -543,6 +561,109 @@
         }
     }
 
+    // Lecture spotlight: local, time-seeded random selection, stable until requested again.
+    function setupSpotlight() {
+        const result = byId("spotlight-result");
+        if (!result) return;
+        const message = byId("spotlight-status");
+        const title = byId("spotlight-title");
+        const speakers = byId("spotlight-speakers");
+        const context = byId("spotlight-context");
+        const affiliations = byId("spotlight-affiliations");
+        const details = byId("spotlight-details");
+        const another = byId("spotlight-next");
+        let eligible = [];
+        let selectedIndex = -1;
+        let ready = false;
+        let busy = false;
+
+        // The current system time seeds Mulberry32. Local entropy, where available,
+        // avoids identical sequences for separate visits in the same millisecond.
+        // Nothing about the time or entropy is stored or transmitted.
+        const now = Date.now();
+        const entropy = new Uint32Array(1);
+        if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(entropy);
+        let seed = ((now >>> 0) ^ Math.imul(Math.floor(now / 0x100000000), 0x9e3779b1) ^ entropy[0]) >>> 0;
+        function nextUint32() {
+            seed = (seed + 0x6d2b79f5) >>> 0;
+            let value = Math.imul(seed ^ (seed >>> 15), seed | 1);
+            value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+            return (value ^ (value >>> 14)) >>> 0;
+        }
+        // Rejection sampling avoids modulo bias; no timestamp-to-array-index mapping.
+        function randomIndex(size) {
+            const limit = 0x100000000 - (0x100000000 % size);
+            let value;
+            do { value = nextUint32(); } while (value >= limit);
+            return value % size;
+        }
+        const placeholders = new Set(["not found", "unknown", "untitled", "tba", "n/a", "-", "–"]);
+        const meaningful = value => typeof value === "string" && value.trim() && !placeholders.has(value.trim().toLowerCase());
+        const labels = items => [...new Set((items ?? []).filter(item => item.resolved && meaningful(item.label) && item.label !== item.id)
+            .map(item => item.label))].join("; ");
+        function setText(element, value) {
+            element.textContent = value || "";
+            element.hidden = !value;
+        }
+        function discover() {
+            if (!eligible.length) return;
+            if (selectedIndex < 0) selectedIndex = randomIndex(eligible.length);
+            else if (eligible.length > 1) {
+                const candidate = randomIndex(eligible.length - 1);
+                selectedIndex = candidate >= selectedIndex ? candidate + 1 : candidate;
+            }
+            const record = eligible[selectedIndex];
+            result.setAttribute("aria-busy", "true");
+            setText(message, "");
+            setText(title, record.title);
+            if (record.titleLanguage) title.lang = record.titleLanguage;
+            else title.removeAttribute("lang");
+            setText(speakers, labels(record.speakerDetails));
+            const formats = record.deliveryFormats.filter(meaningful);
+            const canceled = formats.some(value => /^(canceled|cancelled)$/i.test(value));
+            const delivery = formats.filter(value => !/^(canceled|cancelled)$/i.test(value));
+            setText(context, [record.date, record.seriesName, canceled ? "Canceled" : "",
+                delivery.length ? `Delivery: ${delivery.join("; ")}` : ""].filter(meaningful).join(" · "));
+            const institutions = labels(record.affiliations);
+            setText(affiliations, institutions ? `Affiliations: ${institutions}` : "");
+            details.disabled = false;
+            another.disabled = eligible.length < 2;
+            result.setAttribute("aria-busy", "false");
+        }
+        async function initialize() {
+            if (busy) return;
+            busy = true;
+            another.disabled = true;
+            details.disabled = true;
+            result.setAttribute("aria-busy", "true");
+            setText(message, "Loading lecture record…");
+            try {
+                const data = await loadLectureDataset();
+                // IDs have already passed uniqueness and nonempty validation.
+                // Keep canceled records with meaningful titles; disclose their status.
+                eligible = data.lectures.filter(record => record.id.trim() && meaningful(record.title));
+                ready = true;
+                another.textContent = "Discover another lecture";
+                if (eligible.length) discover();
+                else setText(message, "No titled lecture records are available.");
+            } catch (error) {
+                setText(message, "Unable to load lecture records. Please try again.");
+                another.textContent = "Retry loading lectures";
+                another.disabled = false;
+                console.error("Unable to load lecture spotlight.", error);
+            } finally {
+                busy = false;
+                result.setAttribute("aria-busy", "false");
+            }
+        }
+        details.addEventListener("click", () => {
+            if (selectedIndex >= 0) openDetail(eligible[selectedIndex], details);
+        });
+        another.addEventListener("click", () => ready ? discover() : initialize());
+        initialize();
+    }
+
+    setupSpotlight();
     tab.addEventListener("click", loadLectures);
     retry.addEventListener("click", loadLectures);
     if (!section.hidden) loadLectures();
