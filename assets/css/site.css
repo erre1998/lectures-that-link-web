@@ -365,36 +365,44 @@ label:has(> #discipline-show-zero) {
 .site-home:hover { text-decoration: none; }
 .site-home:hover .brand-name { text-decoration: underline; text-underline-offset: .15em; }
 .site-home:focus-visible { border-radius: 2px; }
+/* Footer: reserve a generous, independent area for both wordmarks. */
 .footer-content {
     display: grid;
-    grid-template-columns: minmax(0, .9fr) max-content minmax(0, 1.15fr);
-    gap: .8rem 1.25rem;
+    grid-template-columns: minmax(350px, 1fr) max-content minmax(0, 1.8fr);
+    gap: 1.25rem;
     align-items: center;
+}
+@media (min-width: 1101px) {
+    .footer-content { column-gap: 2rem; }
+    .footer-nav { justify-self: center; }
 }
 .footer-information, .footer-secondary { min-width: 0; }
 .footer-nav { display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; }
 .footer-nav a { display: inline-flex; align-items: center; min-height: 24px; }
 .footer-institutions {
     display: grid;
-    grid-template-columns: minmax(0, .28fr) minmax(0, .72fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 4fr);
     align-items: center;
-    gap: 1rem;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
 }
 .footer-institutions a { display: block; min-width: 0; }
 .footer-institutions img { display: block; width: 100%; height: auto; }
-@media (max-width: 1000px) {
+.footer-institutions .header-rosdh { width: 100%; max-width: 150px; justify-self: end; }
+.footer-institutions .header-university { width: 100%; max-width: 540px; justify-self: end; }
+@media (max-width: 1100px) {
     .footer-content { grid-template-columns: minmax(0, 1fr) max-content; }
-    .footer-secondary { grid-column: 1 / -1; width: min(100%, 610px); justify-self: end; }
+    .footer-secondary { grid-column: 1 / -1; width: min(100%, 680px); justify-self: end; }
 }
 @media (max-width: 560px) {
-    .footer-content { grid-template-columns: minmax(0, 1fr); }
+    .footer-content { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
     .footer-secondary { grid-column: auto; justify-self: stretch; }
-    .footer-institutions { gap: .75rem; }
+    .footer-institutions { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .footer-institutions .header-rosdh,
+    .footer-institutions .header-university { justify-self: start; }
 }
 .lecture-spotlight {
     margin-block: 1.25rem .25rem;
     border: 1px solid var(--border);
-    border-inline-start: 4px solid var(--secondary);
     border-radius: 8px;
     padding: .85rem 1rem 1rem;
     background: var(--surface);
