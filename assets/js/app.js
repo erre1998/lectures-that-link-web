@@ -27,7 +27,6 @@ function overviewValues(data) {
 }
 
 function renderOverview(data) {
-    byId("dataset-version").textContent = `Dataset: ${data.datasetVersion}`;
     for (const [id, value] of Object.entries(overviewValues(data))) {
         setCount(id, value);
     }
@@ -112,6 +111,23 @@ function renderBars(id, entries, label, value, maximum) {
     byId(id).replaceChildren(rows);
 }
 
+function renderAnnualTable(prefix, tableId, entries, fields) {
+    const optional = new Set(["otherOrUnknown", "multipleFormats"]);
+    const omitted = new Set(fields.filter(field => optional.has(field) &&
+        entries.length > 0 && entries.every(entry => entry[field] === 0)));
+    for (const option of byId(`${prefix}-category`).options) {
+        option.hidden = omitted.has(option.value);
+        option.disabled = option.hidden;
+    }
+    if (omitted.has(byId(`${prefix}-category`).value)) byId(`${prefix}-category`).value = "total";
+    const table = byId(tableId).closest("table");
+    for (const header of table.querySelectorAll("[data-annual-field]")) {
+        header.hidden = omitted.has(header.dataset.annualField);
+    }
+    renderRows(tableId, entries, entry => entry.year, fields.filter(field => !omitted.has(field))
+        .map(field => entry => validCount(entry[field]) ? format.format(entry[field]) : "–"));
+}
+
 function setupAnnualChart(prefix, entries, maximum) {
     const select = byId(`${prefix}-category`);
     const list = byId(`${prefix}-chart`);
@@ -130,7 +146,7 @@ function setupAnnualChart(prefix, entries, maximum) {
 
         renderBars(
             `${prefix}-chart`,
-            entries,
+            entries.filter(entry => validCount(entry[field])),
             entry => entry.year,
             entry => entry[field],
             maximum
@@ -681,10 +697,9 @@ async function loadData() {
         renderOverview(data);
 
         // Lecture delivery.
-        renderTable(
-            "lectures-per-year",
+        renderAnnualTable(
+            "delivery", "lectures-per-year",
             data.lecturesPerYear,
-            "year",
             [
                 "inPerson",
                 "online",
@@ -696,10 +711,9 @@ async function loadData() {
         );
 
         // Audience participation.
-        renderTable(
-            "audience-per-year",
+        renderAnnualTable(
+            "audience", "audience-per-year",
             data.audiencePerYear,
-            "year",
             [
                 "inPerson",
                 "online",

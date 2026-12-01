@@ -54,7 +54,7 @@ jobs:
       - name: Prepare website
         run: |
           mkdir -p _site/data
-          cp index.html team.html publications.html footer.html _site/
+          cp index.html team.html publications.html privacy.html footer.html _site/
           cp -r assets _site/
           cp data/lectures.json data/analyses.json _site/data/
           git log -1 --format=%cs > _site/last-updated.txt

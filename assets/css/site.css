@@ -83,9 +83,9 @@ main > section[data-analysis-view="formats"] select { width: 100%; }
 :root {
     --chart-blue: #174a7e;
     --chart-steel: #4477aa;
-    --chart-green: #228833;
-    --chart-purple: #aa3377;
-    --chart-ochre: #a65f00;
+    --chart-green: #24665b;
+    --chart-purple: #83558b;
+    --chart-ochre: #99551e;
     --chart-neutral: #555b65;
 }
 .chart-bar { background: var(--chart-blue); }
@@ -312,3 +312,60 @@ label:has(> #discipline-show-zero) {
     :focus-visible { outline-color: Highlight; }
     .analysis-views button[aria-pressed="true"] { border: 2px solid Highlight; text-decoration: underline; }
 }
+
+/* Shared visual refinement: local resources, no new dependencies. */
+.site-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.3rem 1.5rem; border-bottom:2px solid var(--accent); }
+.site-header .site-nav { margin:0; }
+.site-nav a { font-weight:650; }
+.analysis-views { gap:.45rem; margin:.2rem 0 1rem; }
+.analysis-views button { border-radius:6px; }
+.analysis-views button[data-analysis-target="lectures"]:not([aria-pressed="true"]) { background:var(--secondary-surface); border-color:var(--secondary); color:var(--secondary); font-weight:650; }
+.overview-group .statistics > div { background:var(--surface); border-radius:8px; border-top:3px solid var(--secondary); }
+.lecture-search-panel { padding:1rem; border:1px solid var(--secondary); background:var(--secondary-surface); border-radius:8px; }
+.lecture-search-controls button:not(:disabled) { background:var(--secondary); color:var(--background); }
+.analysis-card, main > section[data-analysis-view="formats"] { padding:1rem; border:1px solid var(--border); border-radius:8px; background:var(--background); min-width:0; }
+.analysis-card h3 { margin-top:0; }
+.series-grid,.geography-grid { display:grid; gap:1rem; align-items:start; }
+@media (min-width:900px) { .series-grid,.geography-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.chart-data summary, .methodology summary { min-height:44px; cursor:pointer; padding:.5rem 0; font-weight:600; color:var(--accent); }
+.methodology { border-top:1px solid var(--border); margin-top:1rem; }
+.footer-content { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:1.5rem; align-items:start; }
+.footer-version { font-weight:650; color:var(--text); }
+.footer-nav { display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; margin-bottom:1rem; }
+.footer-nav a { min-height:24px; display:inline-flex; align-items:center; }
+.footer-institutions { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; }
+.footer-institutions .header-university img { width:220px; max-width:100%; max-height:none; height:auto; }
+.footer-institutions .header-rosdh img { width:125px; max-width:100%; max-height:none; height:auto; }
+.information-page section { border-top:1px solid var(--border); margin-top:1.5rem; }
+.information-page .project-people { line-height:1.7; }
+.information-page h2 { color:var(--secondary); }
+@media(max-width:700px) { .footer-content { grid-template-columns:minmax(0,1fr); } .footer-institutions .header-university img { width:190px; } .footer-institutions .header-rosdh img { width:110px; } }
+#geography-chart .share-bar[data-connection="local"] { background:var(--chart-green); }
+#geography-chart .share-bar[data-connection="national"] { background:var(--chart-blue); }
+#geography-chart .share-bar[data-connection="European"] { background:var(--chart-purple); }
+#geography-chart .share-bar[data-connection="other continents"] { background:var(--chart-ochre); }
+#geo-donut { display:block; width:min(100%,290px); height:auto; margin:0 auto; }
+.donut-known { stroke:var(--chart-green); }
+.donut-unknown { stroke:var(--chart-neutral); }
+.donut-empty { stroke:var(--border); }
+.donut-total { fill:var(--text); font-size:26px; font-weight:700; }
+.donut-caption { fill:var(--muted); font-size:13px; }
+.donut-legend { padding:0; list-style:none; margin:.25rem 0; }
+.donut-legend li { display:flex; gap:.55rem; align-items:baseline; margin:.4rem 0; }
+.donut-swatch { display:inline-block; flex:0 0 13px; height:13px; border:1px solid var(--muted); }
+.donut-swatch.known { background:var(--chart-green); border-radius:50%; }
+.donut-swatch.unknown { background:var(--chart-neutral); }
+.topic-view-control { display:flex; gap:.35rem; margin:.6rem 0; }
+.topic-view-control button { font:inherit; min-height:44px; padding:.4rem .8rem; color:var(--accent); background:var(--background); border:1px solid var(--muted); border-radius:5px; cursor:pointer; }
+.topic-view-control button[aria-pressed="true"] { background:var(--accent); color:var(--background); text-decoration:underline; }
+.bubble-scroll { max-width:100%; overflow-x:auto; }
+#topic-bubbles { width:100%; min-width:360px; height:auto; display:block; }
+.topic-bubble { cursor:pointer; }
+.topic-bubble circle { fill:var(--chart-blue); stroke:var(--background); stroke-width:1; }
+.topic-bubble:focus-visible { outline:none; }
+.topic-bubble:hover circle,.topic-bubble:focus-visible circle { stroke:var(--text); stroke-width:2.5; }
+.bubble-label,.bubble-value { fill:var(--background); pointer-events:none; font-weight:600; }
+#topic-bubble-summary { min-height:3em; overflow-wrap:anywhere; }
+@media(forced-colors:active) { .topic-bubble circle { fill:Canvas; stroke:CanvasText; } .bubble-label,.bubble-value { fill:CanvasText; } .topic-bubble:focus-visible circle { stroke:Highlight; stroke-width:4; } .donut-known { stroke:Highlight; } .donut-unknown { stroke:GrayText; } }
+
+@media (min-width:900px) { .topic-chart-layout:has(#topic-top-visualization:not([hidden])) { grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr); } }

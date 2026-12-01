@@ -17,28 +17,21 @@
     <header class="site-header">
       <div class="site-header-top">
         <h1>Lectures that Link</h1>
-      <div class="header-institutions" role="group" aria-label="Institutional affiliations">
-        <a href="https://www.uni-rostock.de/en/" class="header-university"><img src="assets/imgs/university-of-rostock.svg" alt="University of Rostock" width="2048" height="420"></a>
-        <a href="https://www.germanistik.uni-rostock.de/en/forschung/digital-humanities/rosdh/" class="header-rosdh"><img src="assets/imgs/rosdh.svg" alt="RosDH – Rostock Working Group Digital Humanities" width="866" height="287"></a>
-      </div>
       </div>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="index.html" aria-current="page">Explore</a>
-        <a href="team.html">Project team</a>
-        <a href="publications.html">Publications</a>
       </nav>
-      <p id="dataset-version">Dataset: v0.8</p>
     </header>
     <main id="main-content" tabindex="-1">
       <div id="analysis-views" class="analysis-views" role="group" aria-label="Analysis views" hidden>
         <button type="button" data-analysis-target="overview" aria-pressed="false">Overview</button>
+        <button type="button" data-analysis-target="lectures" aria-pressed="false">Corpus Search</button>
         <button type="button" data-analysis-target="formats" aria-pressed="false">Formats</button>
         <button type="button" data-analysis-target="series" aria-pressed="false">Series</button>
         <button type="button" data-analysis-target="people" aria-pressed="false">People</button>
         <button type="button" data-analysis-target="affiliations" aria-pressed="false">Affiliations</button>
         <button type="button" data-analysis-target="geography" aria-pressed="false">Geography</button>
         <button type="button" data-analysis-target="topics" aria-pressed="false">Topics</button>
-        <button type="button" data-analysis-target="lectures" aria-pressed="false">Lectures</button>
       </div>
       <p id="status" role="status">Loading data…</p>
       <section data-analysis-view="overview" aria-labelledby="overview-heading">
@@ -70,427 +63,10 @@
           </dl>
         </div>
         <p class="analysis-note">Lecture records include canceled lectures. Speaker counts refer to distinct TEI IDs. Institution and geographical counts refer to resolved register entries; virtual places are excluded from city counts.</p>
-      </section>
-      <section data-analysis-view="formats" aria-labelledby="year-heading">
-        <h2 id="year-heading">Lecture delivery per year</h2>
-        <div class="annual-chart">
-          <label for="delivery-category">Chart category</label>
-          <select id="delivery-category" disabled>
-            <option value="total">All lecture records</option>
-            <option value="inPerson">In person</option>
-            <option value="online">Online</option>
-            <option value="canceled">Canceled</option>
-            <option value="otherOrUnknown">Other or unknown</option>
-            <option value="multipleFormats">Multiple formats</option>
-          </select>
-          <p class="analysis-note">Select an underlined year to explore its lecture records.</p>
-          <p id="delivery-scale" class="chart-scale"></p>
-          <ul id="delivery-chart" class="chart-bars" aria-label="Lecture delivery per year"></ul>
-        </div>
-        <details class="chart-data">
-          <summary>Data table</summary>
-          <div class="table-container" role="region" aria-labelledby="year-heading" tabindex="0">
-            <table aria-describedby="delivery-note">
-              <caption>Annual lecture records by delivery format</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Year</th>
-                  <th scope="col">In person</th>
-                  <th scope="col">Online</th>
-                  <th scope="col">Canceled</th>
-                  <th scope="col">Other or unknown</th>
-                  <th scope="col">Multiple formats</th>
-                  <th scope="col">Total</th>
-                </tr>
-              </thead>
-              <tbody id="lectures-per-year"></tbody>
-            </table>
-          </div>
-        </details>
-        <p class="analysis-note" id="delivery-note">Totals include canceled lectures. Format categories may overlap.</p>
-        <p id="undated-lectures"></p>
-      </section>
-      <section data-analysis-view="formats" aria-labelledby="audience-heading">
-        <h2 id="audience-heading">Audience participation per year</h2>
-        <div class="annual-chart">
-          <label for="audience-category">Chart category</label>
-          <select id="audience-category" disabled>
-            <option value="total">All lecture records</option>
-            <option value="inPerson">In person</option>
-            <option value="online">Online</option>
-            <option value="hybrid">Hybrid</option>
-            <option value="canceledWithoutAudience">Canceled (no audience data)</option>
-            <option value="otherOrUnknown">Other or unknown</option>
-            <option value="multipleFormats">Multiple formats</option>
-          </select>
-          <p class="analysis-note">Select an underlined year to explore its lecture records.</p>
-          <p id="audience-scale" class="chart-scale"></p>
-          <ul id="audience-chart" class="chart-bars" aria-label="Audience participation per year"></ul>
-        </div>
-        <details class="chart-data">
-          <summary>Data table</summary>
-          <div class="table-container" role="region" aria-labelledby="audience-heading" tabindex="0">
-            <table aria-describedby="audience-note">
-              <caption>Annual lecture records by audience participation format</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Year</th>
-                  <th scope="col">In person</th>
-                  <th scope="col">Online</th>
-                  <th scope="col">Hybrid</th>
-                  <th scope="col">Canceled (no audience data)</th>
-                  <th scope="col">Other or unknown</th>
-                  <th scope="col">Multiple formats</th>
-                  <th scope="col">Total</th>
-                </tr>
-              </thead>
-              <tbody id="audience-per-year"></tbody>
-            </table>
-          </div>
-        </details>
-        <p class="analysis-note" id="audience-note">Counts refer to lecture records, not audience members. Totals include canceled lectures. Format categories may overlap.</p>
-      </section>
-
-      <section data-analysis-view="series" aria-labelledby="structure-heading">
-        <h2 id="structure-heading">Lecture series structure</h2>
-
-        <h3 id="terms-heading">Terms per lecture series</h3>
-        <div class="annual-chart">
-          <p id="terms-distribution-scale" class="chart-scale"></p>
-          <ul id="terms-distribution-chart" class="chart-bars"
-              aria-label="Number of lecture series by number of terms"></ul>
-        </div>
-        <div class="table-container" role="region"
-             aria-labelledby="terms-heading" tabindex="0">
-          <table>
-            <caption>Distribution of terms per lecture series</caption>
-            <thead>
-              <tr>
-                <th scope="col">Number of terms</th>
-                <th scope="col">Lecture series</th>
-              </tr>
-            </thead>
-            <tbody id="terms-distribution-table"></tbody>
-          </table>
-        </div>
-
-        <h3 id="term-lectures-heading">Lectures per term</h3>
-        <div class="annual-chart">
-          <p id="lectures-distribution-scale" class="chart-scale"></p>
-          <ul id="lectures-distribution-chart" class="chart-bars"
-              aria-label="Number of terms by number of lecture records"></ul>
-        </div>
-        <div class="table-container" role="region"
-             aria-labelledby="term-lectures-heading" tabindex="0">
-          <table>
-            <caption>Distribution of lecture records per term</caption>
-            <thead>
-              <tr>
-                <th scope="col">Number of lecture records</th>
-                <th scope="col">Terms</th>
-              </tr>
-            </thead>
-            <tbody id="lectures-distribution-table"></tbody>
-          </table>
-        </div>
-        <p class="analysis-note">Canceled lectures are included.
-          Only observed counts are shown; omitted counts have zero frequency.</p>
-      </section>
-
-      <section data-analysis-view="people" aria-labelledby="speaker-heading">
-        <h2 id="speaker-heading">Lectures per speaker</h2>
-        <dl class="statistics">
-          <div><dt>Speaker–lecture assignments</dt><dd id="speaker-assignments">–</dd></div>
-          <div><dt>Unresolved speaker IDs</dt><dd id="speaker-unresolved">–</dd></div>
-          <div><dt>Lecture records without speaker ID</dt><dd id="speaker-missing">–</dd></div>
-        </dl>
-        <div id="speaker-visualization" class="people-chart" hidden>
-          <p id="speaker-chart-scale" class="chart-scale"></p>
-          <ul id="speaker-chart" class="chart-bars" aria-label="Number of speaker IDs by lecture frequency"></ul>
-        </div>
-        <details class="chart-data" open>
-          <summary>Data table</summary>
-          <div class="table-container" role="region"
-               aria-labelledby="speaker-heading" tabindex="0">
-            <table aria-describedby="speaker-note">
-              <caption>Distribution of lecture records per speaker ID</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Lecture records</th>
-                  <th scope="col">Speaker IDs</th>
-                </tr>
-              </thead>
-              <tbody id="speaker-distribution-table"></tbody>
-            </table>
-          </div>
-        </details>
-        <p id="speaker-note" class="analysis-note">Each speaker ID is counted once per lecture record. Joint and canceled lectures are included. Unresolved IDs remain in the distribution. Only observed counts are shown.</p>
-      </section>
-
-      <section data-analysis-view="people" aria-labelledby="gender-heading">
-        <h2 id="gender-heading">Gender distribution per year</h2>
-        <div id="gender-visualization" class="people-chart" hidden>
-          <fieldset id="gender-chart-controls" class="gender-controls">
-            <legend>Show categories</legend>
-            <label><input type="checkbox" value="female" checked> Female</label>
-            <label><input type="checkbox" value="male" checked> Male</label>
-            <label><input type="checkbox" value="nonBinary" checked> Non-binary</label>
-          </fieldset>
-          <p id="gender-chart-scale" class="chart-scale"></p>
-          <div class="gender-plot" role="region" aria-label="Gender trend chart; scroll horizontally if needed" tabindex="0">
-            <svg id="gender-chart" viewBox="0 0 720 300" role="img" aria-labelledby="gender-svg-title gender-svg-desc"></svg>
-          </div>
-          <ul id="gender-chart-legend" class="gender-legend" aria-label="Selected chart categories"></ul>
-          <p id="gender-chart-message" role="status"></p>
-        </div>
-        <details class="chart-data" open>
-          <summary>Data table</summary>
-          <div class="table-container" role="region"
-               aria-labelledby="gender-heading" tabindex="0">
-            <table aria-describedby="gender-note">
-              <caption>Annual lecture records by recorded speaker gender. Select an underlined count to explore the corresponding records.</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Year</th>
-                  <th scope="col">Female</th>
-                  <th scope="col">Male</th>
-                  <th scope="col">Non-binary</th>
-                  <th scope="col">Multiple categories</th>
-                  <th scope="col">No known gender</th>
-                  <th scope="col">Total</th>
-                </tr>
-              </thead>
-              <tbody id="gender-per-year"></tbody>
-            </table>
-          </div>
-        </details>
-        <p id="gender-note" class="analysis-note">Counts refer to lecture records with at least one speaker in the respective recorded gender category, not to individual people. Categories may overlap. Canceled records are included; undated records are excluded. No gender is inferred from names.</p>
-        <details>
-          <summary>Data quality details</summary>
-          <div class="table-container" role="region"
-               aria-label="Annual speaker metadata quality" tabindex="0">
-            <table aria-describedby="gender-quality-note">
-              <caption>Annual lecture records with incomplete speaker metadata</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Year</th>
-                  <th scope="col">No speaker ID</th>
-                  <th scope="col">Unresolved speaker ID</th>
-                  <th scope="col">Unclassified gender</th>
-                </tr>
-              </thead>
-              <tbody id="gender-quality-per-year"></tbody>
-            </table>
-          </div>
-          <p id="gender-quality-note" class="analysis-note">Unclassified gender means at least one registered speaker has no recognized gender category. These quality flags may overlap with each other and with known gender categories.</p>
-        </details>
-      </section>
-
-      <section data-analysis-view="affiliations" aria-labelledby="institution-heading">
-        <h2 id="institution-heading">Institutional affiliations</h2>
-        <label for="institution-series">Lecture series</label>
-        <select id="institution-series" disabled>
-          <option value="all">All lecture series</option>
-        </select>
-        <p id="institution-total" role="status">Lecture records: –</p>
-        <div id="institution-visualization" class="affiliation-chart" hidden>
-          <p class="chart-scale">Share of all lecture records in the selected scope · scale: 0–100%</p>
-          <div class="share-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
-          <p class="analysis-note">Select an underlined category to explore its lecture records.</p>
-          <ul id="institution-chart" class="share-bars" aria-label="Institution types: lecture records and shares"></ul>
-          <p id="institution-chart-message" class="analysis-note" role="status"></p>
-        </div>
-        <details class="chart-data" open>
-          <summary>Data table</summary>
-          <div class="table-container" role="region"
-               aria-labelledby="institution-heading" tabindex="0">
-            <table aria-describedby="institution-note">
-              <caption>Lecture records by affiliation institution type</caption>
-              <thead><tr>
-                <th scope="col">Institution type</th>
-                <th scope="col">Lecture records</th>
-                <th scope="col">Share</th>
-              </tr></thead>
-              <tbody id="institution-type-table"></tbody>
-            </table>
-          </div>
-        </details>
-        <p id="institution-note" class="analysis-note">Each institution type is counted at most once per lecture record. Shares use all lecture records in the selected scope, including canceled records. Types may overlap.</p>
-        <details>
-          <summary>Data quality and multiple assignments</summary>
-          <dl class="statistics">
-            <div><dt>No affiliation ID</dt><dd id="institution-no-id">–</dd></div>
-            <div><dt>Unresolved affiliation ID</dt><dd id="institution-unresolved">–</dd></div>
-            <div><dt>Unclassified institution type</dt><dd id="institution-unknown">–</dd></div>
-            <div><dt>No known institution type</dt><dd id="institution-no-type">–</dd></div>
-            <div><dt>Multiple institution types</dt><dd id="institution-multiple">–</dd></div>
-          </dl>
-          <p class="analysis-note">These counts refer to lecture records. Flags may overlap with each other and with known types.</p>
-        </details>
-      </section>
-      <section data-analysis-view="affiliations" aria-labelledby="discipline-heading">
-        <h2 id="discipline-heading">Disciplinary distribution</h2>
-        <label for="discipline-series">Lecture series</label>
-        <select id="discipline-series" disabled>
-          <option value="all">All lecture series</option>
-        </select>
-        <p id="discipline-total" role="status">Lecture records: –</p>
-        <div id="discipline-visualization" class="affiliation-chart" hidden>
-          <p class="chart-scale">Share of all lecture records in the selected scope · scale: 0–100%</p>
-          <div class="share-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
-          <p class="analysis-note">Select an underlined category to explore its lecture records.</p>
-          <ul id="discipline-chart" class="share-bars" aria-label="Top 10 recorded disciplines: lecture records and shares"></ul>
-          <p id="discipline-chart-message" class="analysis-note" role="status"></p>
-        </div>
-        <details class="chart-data" open>
-          <summary>Data table</summary>
-          <label><input type="checkbox" id="discipline-show-zero" disabled> Show disciplines with zero records in the table</label>
-          <div class="table-container" role="region" aria-labelledby="discipline-heading" tabindex="0">
-            <table aria-describedby="discipline-note">
-              <caption>Lecture records by annotated discipline</caption>
-              <thead><tr>
-                <th scope="col">Discipline</th>
-                <th scope="col">Lecture records</th>
-                <th scope="col">Share</th>
-              </tr></thead>
-              <tbody id="discipline-table"></tbody>
-            </table>
-          </div>
-        </details>
-        <p id="discipline-note" class="analysis-note">Each resolved discipline is counted at most once per lecture record. Shares use all lecture records in the selected scope, including canceled records. Categories may overlap. Zero counts are hidden by default.</p>
-        <details>
-          <summary>Data quality and multiple assignments</summary>
-          <dl class="statistics">
-            <div><dt>No usable local discipline ID</dt><dd id="discipline-no-id">–</dd></div>
-            <div><dt>Unresolved discipline ID</dt><dd id="discipline-unresolved">–</dd></div>
-            <div><dt>Invalid discipline reference</dt><dd id="discipline-invalid">–</dd></div>
-            <div><dt>No known discipline</dt><dd id="discipline-no-known">–</dd></div>
-            <div><dt>Multiple known disciplines</dt><dd id="discipline-multiple">–</dd></div>
-          </dl>
-          <p class="analysis-note">Quality flags may overlap. Unresolved IDs are preserved as recorded, not assigned to known categories.</p>
-          <p id="discipline-unresolved-empty" hidden>No unresolved discipline IDs in this selection.</p>
-          <div id="discipline-unresolved-region" class="table-container" role="region" aria-label="Unresolved discipline IDs" tabindex="0">
-            <table>
-              <caption>Unresolved discipline IDs</caption>
-              <thead><tr><th scope="col">ID</th><th scope="col">Lecture records</th></tr></thead>
-              <tbody id="discipline-unresolved-table"></tbody>
-            </table>
-          </div>
-        </details>
-      </section>
-      <section data-analysis-view="geography" aria-labelledby="geography-heading">
-        <h2 id="geography-heading">Geographical connections</h2>
-        <label for="geography-series">Lecture series</label>
-        <select id="geography-series" disabled>
-          <option value="all">All lecture series</option>
-        </select>
-        <p id="geography-total" role="status">Lecture records: –</p>
-        <div id="geography-visualization" class="affiliation-chart" hidden>
-          <p class="chart-scale">Share of all lecture records in the selected scope · scale: 0–100%</p>
-          <div class="share-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
-          <ul id="geography-chart" class="share-bars" aria-label="Geographical connections: lecture records and shares"></ul>
-          <p class="analysis-note">Select an underlined category to explore its lecture records.</p>
-          <p id="geography-chart-message" class="analysis-note" role="status"></p>
-        </div>
-        <details class="chart-data" open>
-          <summary>Data table</summary>
-          <div class="table-container" role="region" aria-labelledby="geography-heading" tabindex="0">
-            <table aria-describedby="geography-note">
-              <caption>Lecture records by geographical connection type</caption>
-              <thead><tr>
-                <th scope="col">Connection type</th>
-                <th scope="col">Lecture records</th>
-                <th scope="col">Share</th>
-              </tr></thead>
-              <tbody id="geography-table"></tbody>
-            </table>
-          </div>
-        </details>
-        <p id="geography-note" class="analysis-note">Shares use all lecture records in the selected scope, including canceled records. Connection types may overlap. Institutional affiliations do not establish actual travel.</p>
-        <details>
-          <summary>Method and data quality</summary>
-          <p class="analysis-note">Each affiliation city is compared with the host locations recorded for its lecture series. Local (same city) takes precedence over national (same country); otherwise international connections are classified by the affiliation country's continent. Each type is counted at most once per lecture record. Missing or unresolved geography may prevent classification.</p>
-          <dl class="statistics">
-            <div><dt>No resolved host city</dt><dd id="geography-no-host">–</dd></div>
-            <div><dt>No affiliation ID</dt><dd id="geography-no-id">–</dd></div>
-            <div><dt>Unresolved affiliation ID</dt><dd id="geography-unresolved">–</dd></div>
-            <div><dt>Incomplete affiliation geography</dt><dd id="geography-incomplete">–</dd></div>
-            <div><dt>No known connection</dt><dd id="geography-no-known">–</dd></div>
-            <div><dt>Multiple connection types</dt><dd id="geography-multiple">–</dd></div>
-          </dl>
-          <p class="analysis-note">These counts refer to lecture records. Flags may overlap with each other and with classified connections.</p>
-        </details>
-      </section>
-      <section data-analysis-view="topics" aria-labelledby="topic-heading">
-        <h2 id="topic-heading">LLM-generated topics</h2>
-        <label for="topic-series">Lecture series</label>
-        <select id="topic-series" disabled>
-          <option value="all">All lecture series</option>
-        </select>
-        <p id="topic-total" role="status">Lecture records: –</p>
-        <dl class="statistics">
-          <div><dt>Distinct topics</dt><dd id="topic-distinct">–</dd></div>
-          <div><dt>Topic assignments</dt><dd id="topic-assignments">–</dd></div>
-          <div><dt>Lecture records with topics</dt><dd id="topic-with">–</dd></div>
-        </dl>
-        <div class="topic-chart-layout">
-          <div class="topic-area-panel">
-            <h3>Heuristic topic areas</h3>
-            <div id="topic-area-visualization" class="affiliation-chart" hidden>
-              <p class="chart-scale">Share of all lecture records in the selected scope · scale: 0–100%</p>
-              <div class="share-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
-              <ul id="topic-area-chart" class="share-bars" aria-label="Heuristic topic areas: lecture records and shares"></ul>
-          <p class="analysis-note">Select an underlined category to explore its lecture records.</p>
-              <p id="topic-area-chart-message" class="analysis-note" role="status"></p>
-            </div>
-            <details class="chart-data" open>
-              <summary>Data table</summary>
-              <div class="table-container" role="region" aria-label="Topic areas" tabindex="0">
-                <table aria-describedby="topic-note">
-                  <caption>Heuristic topic areas</caption>
-                  <thead><tr><th scope="col">Topic area</th><th scope="col">Lecture records</th><th scope="col">Share</th></tr></thead>
-                  <tbody id="topic-area-table"></tbody>
-                </table>
-              </div>
-            </details>
-          </div>
-          <div id="topic-top-visualization" class="affiliation-chart" hidden>
-            <h3>Most frequent individual topics</h3>
-            <p class="chart-scale">Share of all lecture records in the selected scope · scale: 0–100%</p>
-            <div class="share-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
-            <p class="analysis-note">Select an underlined category to explore its lecture records.</p>
-          <ul id="topic-top-chart" class="share-bars" aria-label="Ten most frequent individual topics: lecture records and shares"></ul>
-            <p id="topic-top-chart-message" class="analysis-note" role="status"></p>
-          </div>
-        </div>
-        <details>
-          <summary>Explore individual topics</summary>
-          <label for="topic-search">Search topic labels</label>
-          <input id="topic-search" type="search" disabled>
-          <p id="topic-results" role="status" aria-atomic="true" tabindex="-1">Topics: –</p>
-          <div class="table-container" role="region" aria-label="Individual topics" tabindex="0">
-            <table aria-describedby="topic-note">
-              <caption>Topic frequencies</caption>
-              <thead><tr><th scope="col">Topic</th><th scope="col">Lecture records</th><th scope="col">Share</th></tr></thead>
-              <tbody id="topic-table"></tbody>
-            </table>
-          </div>
-          <button type="button" id="topic-prev" disabled>Previous page</button>
-          <button type="button" id="topic-next" disabled>Next page</button>
-        </details>
-        <p id="topic-note" class="analysis-note">Shares use all lecture records in the selected series or corpus. Topics and areas may overlap. Searching topic labels only filters the individual topic table; it does not change the ranking chart or denominator.</p>
-        <details>
-          <summary>Method and annotation coverage</summary>
-          <p class="analysis-note">Existing LLM-generated keywords are normalized for case and whitespace and counted once per lecture record. The four topic areas use word-boundary matching of selected keywords; they are not an exhaustive taxonomy. No new annotations are generated.</p>
-          <dl class="statistics">
-            <div><dt>No recorded topics</dt><dd id="topic-without">–</dd></div>
-            <div><dt>No matching topic area</dt><dd id="topic-no-area">–</dd></div>
-            <div><dt>Multiple matching topic areas</dt><dd id="topic-multiple">–</dd></div>
-          </dl>
-        </details>
+        <details class="methodology"><summary>Methodology &amp; data basis</summary><p>All recorded series in dataset v0.8 are included; the original publication-specific selection and temporal restrictions are not applied. Counts describe the recorded corpus, not the whole DH community. Multiple classifications, affiliations and recorded gender categories are valid and may overlap. Unresolved local register references indicate referential inconsistencies; unavailable abstracts or annotations are coverage limitations, not necessarily errors. Canceled records remain part of the corpus.</p><p>Python extracts individual records; XSLT 3.0 calculates the aggregate results. JavaScript presents these exports. <a href="https://github.com/erre1998/lectures-that-link-web/blob/main/scripts/analyze_lecture_series.xsl">Analysis methodology in the source code</a>.</p></details>
       </section>
       <section data-analysis-view="lectures" aria-labelledby="lectures-heading">
-        <h2 id="lectures-heading" tabindex="-1">Lectures</h2>
+        <h2 id="lectures-heading" tabindex="-1">Corpus Search</h2>
         <p id="lecture-analysis-selection" class="analysis-note" role="status" hidden></p>
         <div id="lecture-search-panel" class="lecture-search-panel" role="search" aria-label="Search lecture records" hidden>
           <label for="lecture-search">Search lectures</label>
@@ -602,9 +178,478 @@
         </dialog>
         <noscript><p>JavaScript is required to load individual lecture records.</p></noscript>
       </section>
+      <section data-analysis-view="formats" aria-labelledby="year-heading">
+        <h2 id="year-heading">Lecture delivery per year</h2>
+        <div class="annual-chart">
+          <label for="delivery-category">Chart category</label>
+          <select id="delivery-category" disabled>
+            <option value="total">All lecture records</option>
+            <option value="inPerson">In person</option>
+            <option value="online">Online</option>
+            <option value="canceled">Canceled</option>
+            <option value="otherOrUnknown">Other or unknown</option>
+            <option value="multipleFormats">Multiple formats</option>
+          </select>
+          <p class="analysis-note">Select an underlined year to explore its lecture records.</p>
+          <p id="delivery-scale" class="chart-scale"></p>
+          <ul id="delivery-chart" class="chart-bars" aria-label="Lecture delivery per year"></ul>
+        </div>
+        <details class="chart-data">
+          <summary>Data table</summary>
+          <div class="table-container" role="region" aria-labelledby="year-heading" tabindex="0">
+            <table aria-describedby="delivery-note">
+              <caption>Annual lecture records by delivery format</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Year</th>
+                  <th scope="col">In person</th>
+                  <th scope="col">Online</th>
+                  <th scope="col">Canceled</th>
+                  <th scope="col" data-annual-field="otherOrUnknown">Other or unknown</th>
+                  <th scope="col" data-annual-field="multipleFormats">Multiple formats</th>
+                  <th scope="col">Total</th>
+                </tr>
+              </thead>
+              <tbody id="lectures-per-year"></tbody>
+            </table>
+          </div>
+        </details>
+        <p class="analysis-note" id="delivery-note">Totals include canceled lectures. Format categories may overlap.</p>
+        <p id="undated-lectures"></p>
+      </section>
+      <section data-analysis-view="formats" aria-labelledby="audience-heading">
+        <h2 id="audience-heading">Audience participation per year</h2>
+        <div class="annual-chart">
+          <label for="audience-category">Chart category</label>
+          <select id="audience-category" disabled>
+            <option value="total">All lecture records</option>
+            <option value="inPerson">In person</option>
+            <option value="online">Online</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="canceledWithoutAudience">Canceled (no audience data)</option>
+            <option value="otherOrUnknown">Other or unknown</option>
+            <option value="multipleFormats">Multiple formats</option>
+          </select>
+          <p class="analysis-note">Select an underlined year to explore its lecture records.</p>
+          <p id="audience-scale" class="chart-scale"></p>
+          <ul id="audience-chart" class="chart-bars" aria-label="Audience participation per year"></ul>
+        </div>
+        <details class="chart-data">
+          <summary>Data table</summary>
+          <div class="table-container" role="region" aria-labelledby="audience-heading" tabindex="0">
+            <table aria-describedby="audience-note">
+              <caption>Annual lecture records by audience participation format</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Year</th>
+                  <th scope="col">In person</th>
+                  <th scope="col">Online</th>
+                  <th scope="col">Hybrid</th>
+                  <th scope="col">Canceled (no audience data)</th>
+                  <th scope="col" data-annual-field="otherOrUnknown">Other or unknown</th>
+                  <th scope="col" data-annual-field="multipleFormats">Multiple formats</th>
+                  <th scope="col">Total</th>
+                </tr>
+              </thead>
+              <tbody id="audience-per-year"></tbody>
+            </table>
+          </div>
+        </details>
+        <p class="analysis-note" id="audience-note">Counts refer to lecture records, not audience members. Totals include canceled lectures. Format categories may overlap.</p>
+      </section>
+
+      <section data-analysis-view="series" aria-labelledby="structure-heading">
+        <h2 id="structure-heading">Lecture series structure</h2>
+
+        <div class="series-grid"><div class="analysis-card">
+        <h3 id="terms-heading">Terms per lecture series</h3>
+        <div class="annual-chart">
+          <p id="terms-distribution-scale" class="chart-scale"></p>
+          <ul id="terms-distribution-chart" class="chart-bars"
+              aria-label="Number of lecture series by number of terms"></ul>
+        </div>
+        <details class="chart-data"><summary>Data table</summary>
+        <div class="table-container" role="region"
+             aria-labelledby="terms-heading" tabindex="0">
+          <table>
+            <caption>Distribution of terms per lecture series</caption>
+            <thead>
+              <tr>
+                <th scope="col">Number of terms</th>
+                <th scope="col">Lecture series</th>
+              </tr>
+            </thead>
+            <tbody id="terms-distribution-table"></tbody>
+          </table>
+        </div>
+        </details>
+
+        </div><div class="analysis-card">
+        <h3 id="term-lectures-heading">Lectures per term</h3>
+        <div class="annual-chart">
+          <p id="lectures-distribution-scale" class="chart-scale"></p>
+          <ul id="lectures-distribution-chart" class="chart-bars"
+              aria-label="Number of terms by number of lecture records"></ul>
+        </div>
+        <details class="chart-data"><summary>Data table</summary>
+        <div class="table-container" role="region"
+             aria-labelledby="term-lectures-heading" tabindex="0">
+          <table>
+            <caption>Distribution of lecture records per term</caption>
+            <thead>
+              <tr>
+                <th scope="col">Number of lecture records</th>
+                <th scope="col">Terms</th>
+              </tr>
+            </thead>
+            <tbody id="lectures-distribution-table"></tbody>
+          </table>
+        </div>
+        </details>
+        </div></div>
+        <p class="analysis-note">Canceled lectures are included.
+          Only observed counts are shown; omitted counts have zero frequency.</p>
+      </section>
+
+      <section data-analysis-view="people" aria-labelledby="speaker-heading">
+        <h2 id="speaker-heading">Lectures per speaker</h2>
+        <dl class="statistics">
+          <div><dt>Speaker–lecture assignments</dt><dd id="speaker-assignments">–</dd></div>
+          <div><dt>Unresolved speaker IDs</dt><dd id="speaker-unresolved">–</dd></div>
+          <div><dt>Lecture records without speaker ID</dt><dd id="speaker-missing">–</dd></div>
+        </dl>
+        <div id="speaker-visualization" class="people-chart" hidden>
+          <p id="speaker-chart-scale" class="chart-scale"></p>
+          <ul id="speaker-chart" class="chart-bars" aria-label="Number of speaker IDs by lecture frequency"></ul>
+        </div>
+        <details class="chart-data" open>
+          <summary>Data table</summary>
+          <div class="table-container" role="region"
+               aria-labelledby="speaker-heading" tabindex="0">
+            <table aria-describedby="speaker-note">
+              <caption>Distribution of lecture records per speaker ID</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Lecture records</th>
+                  <th scope="col">Speaker IDs</th>
+                </tr>
+              </thead>
+              <tbody id="speaker-distribution-table"></tbody>
+            </table>
+          </div>
+        </details>
+        <p id="speaker-note" class="analysis-note">Each speaker ID is counted once per lecture record. Joint and canceled lectures are included. Unresolved IDs remain in the distribution. Only observed counts are shown.</p>
+      </section>
+
+      <section data-analysis-view="people" aria-labelledby="gender-heading">
+        <h2 id="gender-heading">Gender distribution per year</h2>
+        <div id="gender-visualization" class="people-chart" hidden>
+          <fieldset id="gender-chart-controls" class="gender-controls">
+            <legend>Show categories</legend>
+            <label><input type="checkbox" value="female" checked> Female</label>
+            <label><input type="checkbox" value="male" checked> Male</label>
+            <label><input type="checkbox" value="nonBinary" checked> Non-binary</label>
+          </fieldset>
+          <p id="gender-chart-scale" class="chart-scale"></p>
+          <div class="gender-plot" role="region" aria-label="Gender trend chart; scroll horizontally if needed" tabindex="0">
+            <svg id="gender-chart" viewBox="0 0 720 300" role="img" aria-labelledby="gender-svg-title gender-svg-desc"></svg>
+          </div>
+          <ul id="gender-chart-legend" class="gender-legend" aria-label="Selected chart categories"></ul>
+          <p id="gender-chart-message" role="status"></p>
+        </div>
+        <details class="chart-data" open>
+          <summary>Data table</summary>
+          <div class="table-container" role="region"
+               aria-labelledby="gender-heading" tabindex="0">
+            <table aria-describedby="gender-note">
+              <caption>Annual lecture records by recorded speaker gender. Select an underlined count to explore the corresponding records.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Year</th>
+                  <th scope="col">Female</th>
+                  <th scope="col">Male</th>
+                  <th scope="col">Non-binary</th>
+                  <th scope="col">Multiple categories</th>
+                  <th scope="col">No known gender</th>
+                  <th scope="col">Total</th>
+                </tr>
+              </thead>
+              <tbody id="gender-per-year"></tbody>
+            </table>
+          </div>
+        </details>
+        <p id="gender-note" class="analysis-note">Counts refer to lecture records with at least one speaker in the respective recorded gender category, not to individual people. Categories may overlap, including for a single speaker; multiple recorded categories are valid. Canceled records are included; undated records are excluded. No gender is inferred from names.</p>
+        <details>
+          <summary>Data quality details</summary>
+          <div class="table-container" role="region"
+               aria-label="Annual speaker metadata quality" tabindex="0">
+            <table aria-describedby="gender-quality-note">
+              <caption>Annual lecture records with incomplete speaker metadata</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Year</th>
+                  <th scope="col">No speaker ID</th>
+                  <th scope="col">Unresolved speaker ID</th>
+                  <th scope="col">Unclassified gender</th>
+                </tr>
+              </thead>
+              <tbody id="gender-quality-per-year"></tbody>
+            </table>
+          </div>
+          <p id="gender-quality-note" class="analysis-note">Unclassified gender means at least one registered speaker has no recognized gender category. These quality flags may overlap with each other and with known gender categories.</p>
+        </details>
+      </section>
+
+      <section data-analysis-view="affiliations" aria-labelledby="institution-heading">
+        <h2 id="institution-heading">Institutional affiliations</h2>
+        <label for="institution-series">Lecture series</label>
+        <select id="institution-series" disabled>
+          <option value="all">All lecture series</option>
+        </select>
+        <p id="institution-total" role="status">Lecture records: –</p>
+        <div id="institution-visualization" class="affiliation-chart" hidden>
+          <p class="chart-scale">Share of all lecture records in the selected scope · scale: 0–100%</p>
+          <div class="share-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+          <p class="analysis-note">Select an underlined category to explore its lecture records.</p>
+          <ul id="institution-chart" class="share-bars" aria-label="Institution types: lecture records and shares"></ul>
+          <p id="institution-chart-message" class="analysis-note" role="status"></p>
+        </div>
+        <details class="chart-data" open>
+          <summary>Data table</summary>
+          <div class="table-container" role="region"
+               aria-labelledby="institution-heading" tabindex="0">
+            <table aria-describedby="institution-note">
+              <caption>Lecture records by affiliation institution type</caption>
+              <thead><tr>
+                <th scope="col">Institution type</th>
+                <th scope="col">Lecture records</th>
+                <th scope="col">Share</th>
+              </tr></thead>
+              <tbody id="institution-type-table"></tbody>
+            </table>
+          </div>
+        </details>
+        <p id="institution-note" class="analysis-note">Each institution type is counted at most once per lecture record. Shares use all lecture records in the selected scope, including canceled records. Types may overlap because multiple affiliations are valid.</p>
+        <details>
+          <summary>Data quality and multiple assignments</summary>
+          <dl class="statistics">
+            <div><dt>No affiliation ID</dt><dd id="institution-no-id">–</dd></div>
+            <div><dt>Unresolved affiliation ID</dt><dd id="institution-unresolved">–</dd></div>
+            <div><dt>Unclassified institution type</dt><dd id="institution-unknown">–</dd></div>
+            <div><dt>No known institution type</dt><dd id="institution-no-type">–</dd></div>
+            <div><dt>Multiple institution types</dt><dd id="institution-multiple">–</dd></div>
+          </dl>
+          <p class="analysis-note">These counts refer to lecture records. Unresolved local IDs indicate referential inconsistencies; multiple institution types are valid and do not indicate errors. Counts may overlap.</p>
+        </details>
+      </section>
+      <section data-analysis-view="affiliations" aria-labelledby="discipline-heading">
+        <h2 id="discipline-heading">Disciplinary distribution</h2>
+        <label for="discipline-series">Lecture series</label>
+        <select id="discipline-series" disabled>
+          <option value="all">All lecture series</option>
+        </select>
+        <p id="discipline-total" role="status">Lecture records: –</p>
+        <div id="discipline-visualization" class="affiliation-chart" hidden>
+          <p class="chart-scale">Share of all lecture records in the selected scope · scale: 0–100%</p>
+          <div class="share-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+          <p class="analysis-note">Select an underlined category to explore its lecture records.</p>
+          <ul id="discipline-chart" class="share-bars" aria-label="Top 10 recorded disciplines: lecture records and shares"></ul>
+          <p id="discipline-chart-message" class="analysis-note" role="status"></p>
+        </div>
+        <details class="chart-data" open>
+          <summary>Data table</summary>
+          <label><input type="checkbox" id="discipline-show-zero" disabled> Show disciplines with zero records in the table</label>
+          <div class="table-container" role="region" aria-labelledby="discipline-heading" tabindex="0">
+            <table aria-describedby="discipline-note">
+              <caption>Lecture records by annotated discipline</caption>
+              <thead><tr>
+                <th scope="col">Discipline</th>
+                <th scope="col">Lecture records</th>
+                <th scope="col">Share</th>
+              </tr></thead>
+              <tbody id="discipline-table"></tbody>
+            </table>
+          </div>
+        </details>
+        <p id="discipline-note" class="analysis-note">Each resolved discipline is counted at most once per lecture record. Shares use all lecture records in the selected scope, including canceled records. Categories may overlap. Disciplines were manually annotated. Zero counts are hidden by default.</p>
+        <details>
+          <summary>Data quality and multiple assignments</summary>
+          <dl class="statistics">
+            <div><dt>No usable local discipline ID</dt><dd id="discipline-no-id">–</dd></div>
+            <div><dt>Unresolved discipline ID</dt><dd id="discipline-unresolved">–</dd></div>
+            <div><dt>Invalid discipline reference</dt><dd id="discipline-invalid">–</dd></div>
+            <div><dt>No known discipline</dt><dd id="discipline-no-known">–</dd></div>
+            <div><dt>Multiple known disciplines</dt><dd id="discipline-multiple">–</dd></div>
+          </dl>
+          <p class="analysis-note">Counts may overlap. Multiple disciplines are valid. Unresolved IDs are preserved as recorded, not assigned to known categories.</p>
+          <p id="discipline-unresolved-empty" hidden>No unresolved discipline IDs in this selection.</p>
+          <div id="discipline-unresolved-region" class="table-container" role="region" aria-label="Unresolved discipline IDs" tabindex="0">
+            <table>
+              <caption>Unresolved discipline IDs</caption>
+              <thead><tr><th scope="col">ID</th><th scope="col">Lecture records</th></tr></thead>
+              <tbody id="discipline-unresolved-table"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+      <section data-analysis-view="geography" aria-labelledby="geography-heading">
+        <h2 id="geography-heading">Geographical connections</h2>
+        <label for="geography-series">Lecture series</label>
+        <select id="geography-series" disabled>
+          <option value="all">All lecture series</option>
+        </select>
+        <p id="geography-total" role="status">Lecture records: –</p>
+        <div class="geography-grid"><div id="geography-visualization" class="affiliation-chart" hidden>
+          <p class="chart-scale">Share of all lecture records in the selected scope · scale: 0–100%</p>
+          <div class="share-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+          <ul id="geography-chart" class="share-bars" aria-label="Geographical connections: lecture records and shares"></ul>
+          <p class="analysis-note">Select an underlined category to explore its lecture records.</p>
+          <p id="geography-chart-message" class="analysis-note" role="status"></p>
+        </div>
+        <div id="geography-coverage" class="analysis-card" hidden>
+          <h3>Coverage of geographical connections</h3>
+          <p class="analysis-note">Lecture records with at least one known connection versus records without a known connection.</p>
+          <svg id="geo-donut" viewBox="0 0 280 230" role="img" aria-labelledby="geo-donut-title geo-donut-desc"></svg>
+          <ul id="geo-donut-legend" class="donut-legend"></ul>
+          <p class="analysis-note">The two groups are mutually exclusive. Individual connection types shown separately may overlap.</p>
+        </div></div>
+        <details class="chart-data" open>
+          <summary>Data table</summary>
+          <div class="table-container" role="region" aria-labelledby="geography-heading" tabindex="0">
+            <table aria-describedby="geography-note">
+              <caption>Lecture records by geographical connection type</caption>
+              <thead><tr>
+                <th scope="col">Connection type</th>
+                <th scope="col">Lecture records</th>
+                <th scope="col">Share</th>
+              </tr></thead>
+              <tbody id="geography-table"></tbody>
+            </table>
+            <table>
+              <caption>Coverage of geographical connections (mutually exclusive)</caption>
+              <thead><tr><th scope="col">Coverage</th><th scope="col">Lecture records</th><th scope="col">Share</th></tr></thead>
+              <tbody id="geo-coverage-table"></tbody>
+            </table>
+          </div>
+        </details>
+        <p id="geography-note" class="analysis-note">Shares use all lecture records in the selected scope, including canceled records. Connection types may overlap. Institutional affiliations do not establish actual travel.</p>
+        <details>
+          <summary>Method and data quality</summary>
+          <p class="analysis-note">Each affiliation city is compared with the host locations recorded for its lecture series. Local (same city) takes precedence over national (same country); otherwise international connections are classified by the affiliation country's continent. Each type is counted at most once per lecture record. Missing or unresolved geography may prevent classification.</p>
+          <dl class="statistics">
+            <div><dt>No resolved host city</dt><dd id="geography-no-host">–</dd></div>
+            <div><dt>No affiliation ID</dt><dd id="geography-no-id">–</dd></div>
+            <div><dt>Unresolved affiliation ID</dt><dd id="geography-unresolved">–</dd></div>
+            <div><dt>Incomplete affiliation geography</dt><dd id="geography-incomplete">–</dd></div>
+            <div><dt>No known connection</dt><dd id="geography-no-known">–</dd></div>
+            <div><dt>Multiple connection types</dt><dd id="geography-multiple">–</dd></div>
+          </dl>
+          <p class="analysis-note">These counts refer to lecture records. Multiple geographical connections are valid, and counts may overlap. Incomplete geography limits classification; unresolved local references indicate referential inconsistencies.</p>
+        </details>
+      </section>
+      <section data-analysis-view="topics" aria-labelledby="topic-heading">
+        <h2 id="topic-heading">LLM-generated topics</h2>
+        <label for="topic-series">Lecture series</label>
+        <select id="topic-series" disabled>
+          <option value="all">All lecture series</option>
+        </select>
+        <p id="topic-total" role="status">Lecture records: –</p>
+        <dl class="statistics">
+          <div><dt>Distinct topics</dt><dd id="topic-distinct">–</dd></div>
+          <div><dt>Topic assignments</dt><dd id="topic-assignments">–</dd></div>
+          <div><dt>Lecture records with topics</dt><dd id="topic-with">–</dd></div>
+        </dl>
+        <div class="topic-chart-layout">
+          <div class="topic-area-panel">
+            <h3>Heuristic topic areas</h3>
+            <div id="topic-area-visualization" class="affiliation-chart" hidden>
+              <p class="chart-scale">Share of all lecture records in the selected scope · scale: 0–100%</p>
+              <div class="share-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+              <ul id="topic-area-chart" class="share-bars" aria-label="Heuristic topic areas: lecture records and shares"></ul>
+          <p class="analysis-note">Select an underlined category to explore its lecture records.</p>
+              <p id="topic-area-chart-message" class="analysis-note" role="status"></p>
+            </div>
+            <details class="chart-data" open>
+              <summary>Data table</summary>
+              <div class="table-container" role="region" aria-label="Topic areas" tabindex="0">
+                <table aria-describedby="topic-note">
+                  <caption>Heuristic topic areas</caption>
+                  <thead><tr><th scope="col">Topic area</th><th scope="col">Lecture records</th><th scope="col">Share</th></tr></thead>
+                  <tbody id="topic-area-table"></tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+          <div id="topic-top-visualization" class="affiliation-chart" hidden>
+            <h3>Most frequent individual topics</h3>
+            <div class="topic-view-control" role="group" aria-label="Topic display">
+              <button type="button" id="topic-view-bubbles" aria-pressed="true">Bubbles</button>
+              <button type="button" id="topic-view-bars" aria-pressed="false">Bars</button>
+            </div>
+            <div id="topic-bubble-panel">
+              <p class="analysis-note">Circle area is proportional to the number of lecture records containing a topic. Select a bubble to explore its records.</p>
+              <div class="bubble-scroll" role="region" aria-label="Topic bubbles; scroll horizontally if needed" tabindex="0"><svg id="topic-bubbles" viewBox="0 0 560 390" role="group" aria-label="Most frequent LLM-generated topics"></svg></div>
+              <p id="topic-bubble-summary" class="analysis-note" role="status"></p>
+            </div>
+            <div id="topic-bar-panel" hidden>
+            <p class="chart-scale">Share of all lecture records in the selected scope · scale: 0–100%</p>
+            <div class="share-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+            <p class="analysis-note">Select an underlined category to explore its lecture records.</p>
+          <ul id="topic-top-chart" class="share-bars" aria-label="Ten most frequent individual topics: lecture records and shares"></ul>
+              <p id="topic-top-chart-message" class="analysis-note" role="status"></p>
+            </div>
+          </div>
+        </div>
+        <details class="chart-data">
+          <summary>Data table · Explore individual topics</summary>
+          <label for="topic-search">Search topic labels</label>
+          <input id="topic-search" type="search" disabled>
+          <p id="topic-results" role="status" aria-atomic="true" tabindex="-1">Topics: –</p>
+          <div class="table-container" role="region" aria-label="Individual topics" tabindex="0">
+            <table aria-describedby="topic-note">
+              <caption>Topic frequencies</caption>
+              <thead><tr><th scope="col">Topic</th><th scope="col">Lecture records</th><th scope="col">Share</th></tr></thead>
+              <tbody id="topic-table"></tbody>
+            </table>
+          </div>
+          <button type="button" id="topic-prev" disabled>Previous page</button>
+          <button type="button" id="topic-next" disabled>Next page</button>
+        </details>
+        <p id="topic-note" class="analysis-note">Shares use all lecture records in the selected series or corpus. Topics and areas may overlap. Searching topic labels only filters the individual topic table; it does not change the ranking chart or denominator.</p>
+        <details>
+          <summary>Method and annotation coverage</summary>
+          <p class="analysis-note">Existing LLM-generated keywords are normalized for case and whitespace and counted once per lecture record. The four topic areas use word-boundary matching of selected keywords; they are not an exhaustive taxonomy. No new annotations are generated. The manually annotated disciplines represent a separate, curated classification; topics are exploratory, not independently validated.</p>
+          <dl class="statistics">
+            <div><dt>No recorded topics</dt><dd id="topic-without">–</dd></div>
+            <div><dt>No matching topic area</dt><dd id="topic-no-area">–</dd></div>
+            <div><dt>Multiple matching topic areas</dt><dd id="topic-multiple">–</dd></div>
+          </dl>
+        </details>
+      </section>
+
     </main>
     <footer id="site-footer" class="site-footer">
-      <p><a href="https://github.com/erre1998/lectures-that-link-web#citation">How to cite</a> · <a href="https://github.com/erre1998/lectures-that-link">Data and research software</a> · <a href="https://github.com/erre1998/lectures-that-link-web">Web application</a></p>
+<!-- Shared footer; relative URLs resolve against the containing page. -->
+<div class="footer-content">
+  <div class="footer-information">
+    <p class="footer-version">Lectures that Link – Web Application · Version 0.5</p>
+    <p class="footer-repositories">
+      <img src="assets/imgs/github.svg" alt="" width="20" height="20">
+      <span>GitHub:</span>
+      <a href="https://github.com/erre1998/lectures-that-link">lectures-that-link</a>
+      <a href="https://github.com/erre1998/lectures-that-link-web">lectures-that-link-web</a>
+    </p>
+    <p class="footer-legal">Data: <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Software: <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · <a href="https://github.com/erre1998/lectures-that-link-web#citation">How to cite</a></p>
+    <p id="site-update" class="footer-update">Last website update: unavailable</p>
+  </div>
+  <div class="footer-secondary">
+    <nav class="footer-nav" aria-label="Project information"><a href="team.html">Project Team</a><a href="publications.html">Publications</a><a href="privacy.html">Privacy Policy</a></nav>
+    <div class="footer-institutions" role="group" aria-label="Institutional affiliations">
+        <a href="https://www.uni-rostock.de/en/" class="header-university"><img src="assets/imgs/university-of-rostock.svg" alt="University of Rostock" width="2048" height="420"></a>
+        <a href="https://www.germanistik.uni-rostock.de/en/forschung/digital-humanities/rosdh/" class="header-rosdh"><img src="assets/imgs/rosdh.svg" alt="RosDH – Rostock Working Group Digital Humanities" width="866" height="287"></a>
+      </div>
+  </div>
+</div>
     </footer>
   </body>
 </html>
